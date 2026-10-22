@@ -1,0 +1,70 @@
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+*.lnk
+
+# IDE / editor
+.vs/
+.idea/
+.vscode/
+*.user
+*.userprefs
+*.suo
+*.tmp
+*.sln
+*.csproj
+*.unityproj
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.DotSettings.user
+
+# Logs / local
+*.log
+*.local
+.cursor/*.local.*
+
+# Unity — project/unity-framework
+project/unity-framework/.utmp/
+project/unity-framework/[Ll]ibrary/
+project/unity-framework/[Uu]serSettings/
+project/unity-framework/[Tt]emp/
+project/unity-framework/[Oo]bj/
+project/unity-framework/[Ll]ogs/
+project/unity-framework/[Mm]emoryCaptures/
+project/unity-framework/[Rr]ecordings/
+
+# Unity meta & crash
+project/unity-framework/*.pidb.meta
+project/unity-framework/*.pdb.meta
+project/unity-framework/*.mdb.meta
+project/unity-framework/sysinfo.txt
+project/unity-framework/mono_crash.*.json
+
+# Unity build
+project/unity-framework/[Bb]uild/
+project/unity-framework/[Bb]uilds/
+project/unity-framework/*.apk
+project/unity-framework/*.aab
+project/unity-framework/*.app
+project/unity-framework/*.unitypackage
+project/unity-framework/*.unitypackage.meta
+
+# Packed Addressables
+project/unity-framework/[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/*/*.bin*
+project/unity-framework/[Aa]ssets/[Ss]treamingAssets/aa.meta
+project/unity-framework/[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# Optional local workspace scratch (shared *.code-workspace stays tracked)
+*.code-workspace.user
+unity-framework.code-workspace
