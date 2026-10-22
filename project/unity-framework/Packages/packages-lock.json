@@ -1,5 +1,12 @@
 {
   "dependencies": {
+    "com.monet5379.conditional-log": {
+      "version": "https://github.com/monet5379/unity-conditional-log.git?path=/Packages/com.monet5379.conditional-log#v0.2.3",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "3f1d6fdbfa60fc2678d97bbbb8147eccbbcb1be5"
+    },
     "com.unity.2d.animation": {
       "version": "16.0.1",
       "depth": 0,
