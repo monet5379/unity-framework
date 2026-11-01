@@ -14,7 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
   m_GroupName: Default Local Group
   m_GUID: 66842a6ce653ee44d8312a065e03909b
-  m_SerializeEntries: []
+  m_SerializeEntries:
+  - m_GUID: 098974734495a6541b084ae33d808948
+    m_Address: Assets/Addressables/Scriptable/FontRoleCatalog.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: e8c72edac459dcb4280f10b5a9fc24c0, type: 2}
   m_SchemaSet:
