@@ -35,8 +35,11 @@ Packages/manifest.json          ← Core·Unity 패키지 pin (버전 정본)
 Monet5379.Framework (asmdef)    ← rootNamespace: Monet5379
         │ references: AddressableLayout.Runtime · ConditionalLog.Runtime · DOTween.Modules
         ├── Application/
-        │       GameApp · GameBoot · GameSceneNames · SceneFlow · SceneTransition · GameInputGate
-        │       IScenePreload · IGameSceneEntry
+        │       App/              GameApp (+ Boot · SceneTransition partial)
+        │       Boot/             GameBoot
+        │       SceneTransition/  SceneFlow · SceneTransition
+        │       Contracts/        GameSceneNames · IGameSceneEntry · IScenePreload
+        │       Input/            GameInputGate
         ├── Scene/
         │       ISceneLoader · FadeSceneLoader · GameLoadingPreloadOrchestrator
         │       GameSplashScene · GameLoadingScene · GameTitleScene · GameMainScene
@@ -124,7 +127,7 @@ Assets/Addressables/
 | Game asmdef 이름·references | `Assets/Project/Scripts/Monet5379.Framework.asmdef` · `AGENTS.md` override 표 |
 | ConditionalLog 태그 추가 | `Develop/GameLogTags.cs` · 패키지 카탈로그 규약 |
 | Core 버전 올리기 | `Packages/manifest.json`만 · breaking은 패키지 repo 릴리스 노트 |
-| 공통 씬·부트 흐름 | `Application/GameApp*.cs` · `SceneTransition` · `FadeSceneLoader` · `GameBoot.cs` · `Scene/` · `Architecture_FrameworkBase` 흐름 절 |
+| 공통 씬·부트 흐름 | `Application/App/` · `Application/Boot/` · `Application/SceneTransition/` · `FadeSceneLoader` · `Scene/` · `Architecture_FrameworkBase` 흐름 절 |
 | Addressables 데이터 | 3층 경로(AssetsLayout) · Addressables 그룹 설정(`AddressableAssetsData/` — GUID 수동 편집 금지) |
 | Editor 툴 | `Assets/Project/Editor/` + Editor asmdef 추가 (Runtime references 금지) |
 
