@@ -56,7 +56,7 @@ Assets/Addressables/
 | `GameLogTags` | `com.monet5379.conditional-log`용 태그 카탈로그. 대표 태그: Addressables·Resource(Assets), Json·Scriptable(Data) |
 | 공통 씬 4종 | 부트·로딩·타이틀·메인 **씬 에셋**만 존재. 전환 스크립트는 없음 |
 
-공유 Core 패키지 id( pin은 manifest만 본다): `com.monet5379.conditional-log`, `com.monet5379.save-layout`, `com.monet5379.tmp-font-pipeline`.
+공유 Core 패키지 id( pin은 manifest만 본다): `com.monet5379.addressable-layout`, `com.monet5379.conditional-log`, `com.monet5379.save-layout`, `com.monet5379.tmp-font-pipeline`.
 
 ## 흐름 (Flow)
 
