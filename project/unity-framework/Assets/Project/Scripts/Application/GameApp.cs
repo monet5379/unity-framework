@@ -5,33 +5,32 @@ namespace Monet5379
 {
     public sealed partial class GameApp : MonoBehaviour
     {
-        private static GameApp _instance;
         private static bool _bootDone;
 
-        public static GameApp Instance => _instance;
+        public static GameApp Instance { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
         {
-            if (_instance != null)
+            if (Instance != null)
             {
                 return;
             }
 
-            var go = new GameObject(nameof(GameApp));
+            GameObject go = new(nameof(GameApp));
             DontDestroyOnLoad(go);
-            _instance = go.AddComponent<GameApp>();
+            Instance = go.AddComponent<GameApp>();
         }
 
         private void Awake()
         {
-            if (_instance != null && _instance != this)
+            if (Instance != null && Instance != this)
             {
                 Destroy(gameObject);
                 return;
             }
 
-            _instance = this;
+            Instance = this;
             SceneManager.sceneLoaded += OnSceneLoaded;
             OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
         }
@@ -39,9 +38,9 @@ namespace Monet5379
         private void OnDestroy()
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
-            if (_instance == this)
+            if (Instance == this)
             {
-                _instance = null;
+                Instance = null;
             }
         }
 
@@ -67,16 +66,17 @@ namespace Monet5379
             }
         }
 
+        [System.Obsolete]
         private static void HandleSplash()
         {
             if (!_bootDone)
             {
-                bool succeeded = GameBoot.TryRun(out _);
-                SetBootPreloadResult(succeeded);
+                bool succeeded = GameBoot.TryRun(out string errorMessage);
+                SetBootPreloadResult(succeeded, errorMessage);
                 _bootDone = true;
             }
 
-            GameSplashScene splash = FindFirstObjectByType<GameSplashScene>(FindObjectsInactive.Include);
+            GameSplashScene splash = FindAnyObjectByType<GameSplashScene>(FindObjectsInactive.Include);
             if (splash != null)
             {
                 splash.OnEnter();
@@ -92,15 +92,16 @@ namespace Monet5379
             NotifyOnEnter<GameLoadingScene>();
         }
 
+        [System.Obsolete]
         private static void NotifyOnEnter<T>() where T : MonoBehaviour, IGameSceneEntry
         {
-            T entry = FindFirstObjectByType<T>(FindObjectsInactive.Include);
+            T entry = FindAnyObjectByType<T>(FindObjectsInactive.Include);
             entry?.OnEnter();
         }
 
         public static void GoTo(string sceneName)
         {
-            if (sceneName != GameSceneNames.Title && sceneName != GameSceneNames.Main)
+            if (sceneName is not GameSceneNames.Title and not GameSceneNames.Main)
             {
                 Debug.LogWarning($"[Monet5379.Framework] GoTo supports only Title and Main. Requested: {sceneName}");
                 return;

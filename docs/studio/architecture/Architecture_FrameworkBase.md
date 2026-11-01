@@ -63,10 +63,10 @@ Assets/Addressables/
 | `Monet5379.Framework` | Game(Runtime) 층 asmdef. Kit game 프로필의 Game 역할을 이 repo 이름으로 둔다 |
 | `GameLogTags` | `com.monet5379.conditional-log`용 태그 카탈로그. 대표 태그: Addressables·Resource(Assets), Json·Scriptable(Data), Scene(Flow) |
 | `GameApp` | DontDestroyOnLoad 엔트리. `RuntimeInitializeOnLoadMethod`로 생성 · `sceneLoaded`에서 공통 씬 흐름 · `GoTo(Title\|Main)` · 전환 finalize 코루틴 호스트 |
-| `GameBoot` | `PathManager.Load()` · `ResourcesManager.PreloadTypeLabels(boot)` (실패 시 로그 후 진행). Splash에서 결과를 `IsBootPreloaded` / `IsBootPreloadFailed`에 반영 |
+| `GameBoot` | `PathManager.Load()` · `ResourcesManager.PreloadTypeLabels(boot)`. Splash에서 결과를 `IsBootPreloaded` / `IsBootPreloadFailed`와 `BootPreloadError`에 반영. 실패 후 핸들러가 없으면 로그 후 전환을 계속한다 |
 | `SceneFlow` | 전환 중 `PreviousSceneName` / `TargetSceneName` 보관 (`SceneTransition`이 설정) |
 | `SceneTransition` | Loading Additive 로드 · 활성 씬 전환 · `ISceneLoader.Load` 위임 |
-| `FadeSceneLoader` | 페이드 인 → 이전 씬 언로드 → 로딩 프리로드 대기 → 대상 Additive → 페이드 아웃 → `CoFinalizeSceneTransition` |
+| `FadeSceneLoader` | 페이드 인 → 이전 씬 언로드 → 부트 실패 핸들러가 있으면 선택까지 대기 → 로딩 프리로드 대기 → 대상 Additive → 페이드 아웃 → `CoFinalizeSceneTransition` |
 | `GameLoadingPreloadOrchestrator` | `IScenePreload`. 대상 씬 이름별(없으면 fallback) 라벨을 `ResourcesManager.PreloadTypeLabels`로 로드. `IsSettled` 후 로더가 대상 씬을 연다 |
 | `IScenePreload` | Loading 씬 `OnEnter`에서 `Run(target)`. 베이스 구현은 위 오케스트레이터. 없으면 프리로드 없이 전환 |
 | `Game*Scene` | 씬에 붙이면 `OnEnter` 훅. 베이스는 비어 있음. 전환은 `GameApp`만 호출 |
@@ -91,6 +91,7 @@ Assets/Addressables/
 ```
 
 - `GoTo`는 `SceneTransition.Begin`만 호출한다. Loading Single 로드는 쓰지 않는다.
+- 부트 실패 대기는 `GameApp.SetBootFailureHandler`가 있을 때만 한다. 등록은 `GameLoadingScene.OnEnter` 이전(그 호출 포함)이어야 한다. 대기는 `RetryBootPreload` 성공, `EnterBootFallback`, `SceneTransition.CompleteFailure`, 핸들러 해제 중 하나로 끝난다. 핸들러가 없으면 오류를 남기고 대상 씬으로 진행한다. `EnterBootFallback` 이후 전환은 부트 실패를 다시 기다리지 않는다. 실패 패널·재시도 횟수·종료는 타이틀이 둔다.
 - `GameLoading`은 Additive로 겹친 뒤 `GameLoadingScene.OnEnter`에서 `IScenePreload.Run(target)` (있을 때). `FadeSceneLoader`는 `GameLoadingPreloadOrchestrator.IsSettled` 뒤에 대상 씬을 Additive로 연다.
 - 오케스트레이터 라벨은 `GameLoading` 인스펙터의 대상 씬 항목 또는 fallback 배열. 컴포넌트가 없으면 프리로드 대기를 건너뛴다. 씬 배선은 에디터 작업.
 - `sceneLoaded`(Loading)는 `HandleLoading`에서 대상 씬을 다시 열지 않는다 (Single 로드 제거).
@@ -112,6 +113,7 @@ Assets/Addressables/
 - **Runtime / Editor:** Runtime asmdef는 Editor asmdef를 references에 넣지 않는다. Editor asmdef는 아직 없다.
 - **Addressables 경로:** Scriptable Config는 `Addressables/Scriptable/Config/`, JSON 표·스트링은 `Addressables/JSON/`. `Resources/`와 동일 키 이중 등록 금지 ([AssetsLayout.md](../../../unity-studio-kit/docs/game/AssetsLayout.md)).
 - **문서 vs manifest:** 패키지 **버전 숫자**는 README·Architecture에 복사하지 않고 `Packages/manifest.json`만 본다.
+- **부트 실패:** 베이스는 상태와 `SetBootFailureHandler` · `RetryBootPreload` · `EnterBootFallback`만 제공한다. 핸들러 없이 `IsBootFallback`을 기다리지 않는다. 제한 모드의 플레이 가능 범위는 타이틀이 정한다.
 
 ## 변경 가이드 (Change Guidelines)
 

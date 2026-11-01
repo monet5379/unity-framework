@@ -78,19 +78,19 @@ namespace Monet5379
                 yield return null;
             }
 
-            if (!GameApp.IsBootPreloaded)
+            if (!GameApp.IsBootPreloaded && !GameApp.IsBootFallback)
             {
                 GameLog.Progress(
                     GameLogTags.Scene,
                     "OnAsyncSceneLoad::부트 프리로드 완료를 기다립니다. 대상: {0}",
                     targetSceneName);
                 yield return GameApp.WaitForBootPreloadSettled();
+                yield return CoResolveBootFailure(targetSceneName);
 
-                if (!GameApp.IsBootPreloaded)
+                if (!GameApp.IsBootPreloaded && !GameApp.IsBootFallback && !SceneTransition.IsChanging)
                 {
-                    GameLog.Error(
-                        "OnAsyncSceneLoad::부트 프리로드 실패. 재시도 또는 제한 모드 선택을 기다립니다. 대상: " + targetSceneName);
-                    yield return new WaitUntil(() => GameApp.IsBootPreloaded || GameApp.IsBootFallback);
+                    GameInputGate.Reset();
+                    yield break;
                 }
             }
 
@@ -138,6 +138,33 @@ namespace Monet5379
                 GameLog.Error("GameApp 인스턴스를 찾을 수 없어 씬 전환 후처리를 수행할 수 없습니다.");
                 SceneTransition.CompleteFailure();
             }
+        }
+
+        private static IEnumerator CoResolveBootFailure(string targetSceneName)
+        {
+            if (GameApp.IsBootPreloaded || GameApp.IsBootFallback || !GameApp.IsBootPreloadFailed)
+            {
+                yield break;
+            }
+
+            if (!GameApp.HasBootFailureHandler)
+            {
+                GameLog.Error(
+                    "OnAsyncSceneLoad::부트 프리로드 실패. 핸들러가 없어 전환을 계속합니다. 대상: {0}, {1}",
+                    targetSceneName,
+                    GameApp.BootPreloadError);
+                yield break;
+            }
+
+            GameLog.Error(
+                "OnAsyncSceneLoad::부트 프리로드 실패. 핸들러 선택을 기다립니다. 대상: {0}",
+                targetSceneName);
+            GameApp.RaiseBootPreloadFailed();
+            yield return new WaitUntil(
+                () => GameApp.IsBootPreloaded
+                    || GameApp.IsBootFallback
+                    || !SceneTransition.IsChanging
+                    || !GameApp.HasBootFailureHandler);
         }
 
         private IEnumerator CoWaitForPreloadSettled()
