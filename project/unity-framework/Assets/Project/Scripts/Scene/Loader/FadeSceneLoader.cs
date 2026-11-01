@@ -1,7 +1,5 @@
-using System.Collections;
-
 using ConditionalLog;
-
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -16,7 +14,7 @@ namespace Monet5379
 
         public class WaitForFadeIn : CustomYieldInstruction
         {
-            bool _keepWaiting = true;
+            private bool _keepWaiting = true;
 
             public override bool keepWaiting => _keepWaiting;
 
@@ -30,7 +28,7 @@ namespace Monet5379
                 }
             }
 
-            void StopKeepWaiting()
+            private void StopKeepWaiting()
             {
                 _keepWaiting = false;
             }
@@ -38,7 +36,7 @@ namespace Monet5379
 
         public class WaitForFadeOut : CustomYieldInstruction
         {
-            bool _keepWaiting = true;
+            private bool _keepWaiting = true;
 
             public override bool keepWaiting => _keepWaiting;
 
@@ -52,7 +50,7 @@ namespace Monet5379
                 }
             }
 
-            void StopKeepWaiting()
+            private void StopKeepWaiting()
             {
                 _keepWaiting = false;
             }
@@ -142,7 +140,7 @@ namespace Monet5379
             }
         }
 
-        IEnumerator CoWaitForPreloadSettled()
+        private IEnumerator CoWaitForPreloadSettled()
         {
             GameLoadingPreloadOrchestrator orchestrator = FindPreloadOrchestrator();
             if (orchestrator == null || orchestrator.IsSettled)
@@ -154,7 +152,7 @@ namespace Monet5379
             yield return new WaitUntil(() => orchestrator == null || orchestrator.IsSettled);
         }
 
-        GameLoadingPreloadOrchestrator FindPreloadOrchestrator()
+        private GameLoadingPreloadOrchestrator FindPreloadOrchestrator()
         {
             GameObject[] roots = gameObject.scene.GetRootGameObjects();
             for (int i = 0; i < roots.Length; i++)
@@ -170,27 +168,27 @@ namespace Monet5379
             return null;
         }
 
-        static IEnumerator CoClearResourceCache()
+        private static IEnumerator CoClearResourceCache()
         {
             yield break;
         }
 
-        static IEnumerator CoPrepareGameMainPlayableGate(string targetSceneName)
+        private static IEnumerator CoPrepareGameMainPlayableGate(string targetSceneName)
         {
             yield break;
         }
 
-        static IEnumerator CoFallbackGameMainSpawnWithoutOrchestrator(string targetSceneName)
+        private static IEnumerator CoFallbackGameMainSpawnWithoutOrchestrator(string targetSceneName)
         {
             yield break;
         }
 
-        static IEnumerator CoRunActivator(string targetSceneName)
+        private static IEnumerator CoRunActivator(string targetSceneName)
         {
             yield break;
         }
 
-        CustomYieldInstruction FadeIn(string sceneName, float duration)
+        private CustomYieldInstruction FadeIn(string sceneName, float duration)
         {
             if (!Mathf.Approximately(0f, duration))
             {
@@ -201,7 +199,7 @@ namespace Monet5379
             return null;
         }
 
-        CustomYieldInstruction FadeOut(string sceneName, float duration)
+        private CustomYieldInstruction FadeOut(string sceneName, float duration)
         {
             if (!Mathf.Approximately(0f, duration))
             {
@@ -212,7 +210,7 @@ namespace Monet5379
             return null;
         }
 
-        CustomYieldInstruction Delay(float delayTime)
+        private CustomYieldInstruction Delay(float delayTime)
         {
             if (delayTime > 0f)
             {
@@ -223,19 +221,19 @@ namespace Monet5379
             return null;
         }
 
-        AsyncOperation LoadSceneAsync(string sceneName)
+        private AsyncOperation LoadSceneAsync(string sceneName)
         {
             GameLog.Progress(GameLogTags.Scene, "OnAsyncSceneLoad::씬 비동기 로드. 씬 이름: {0}", sceneName);
             return SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
         }
 
-        AsyncOperation UnloadSceneAsync(string sceneName)
+        private AsyncOperation UnloadSceneAsync(string sceneName)
         {
             GameLog.Progress(GameLogTags.Scene, "OnAsyncSceneLoad::씬 비동기 언로드. 씬 이름: {0}", sceneName);
             return SceneManager.UnloadSceneAsync(sceneName);
         }
 
-        void ActiveTargetScene(string sceneName)
+        private void ActiveTargetScene(string sceneName)
         {
             GameLog.Progress(GameLogTags.Scene, "OnAsyncSceneLoad::대상 씬 활성화. 씬 이름: {0}", sceneName);
             Scene targetScene = SceneManager.GetSceneByName(sceneName);

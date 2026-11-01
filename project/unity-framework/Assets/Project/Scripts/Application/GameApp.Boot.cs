@@ -4,8 +4,8 @@ namespace Monet5379
 {
     public sealed partial class GameApp
     {
-        static bool _bootPreloaded;
-        static bool _bootPreloadFailed;
+        private static bool _bootPreloaded;
+        private static bool _bootPreloadFailed;
 
         public static bool IsBootPreloaded => _bootPreloaded;
 
@@ -18,7 +18,7 @@ namespace Monet5379
             return new WaitUntil(() => IsBootPreloaded || IsBootPreloadFailed);
         }
 
-        static void SetBootPreloadResult(bool succeeded)
+        private static void SetBootPreloadResult(bool succeeded)
         {
             _bootPreloaded = succeeded;
             _bootPreloadFailed = !succeeded;

@@ -1,7 +1,5 @@
-using System.Collections;
-
 using ConditionalLog;
-
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -9,7 +7,7 @@ namespace Monet5379
 {
     public static class SceneTransition
     {
-        static bool _isChanging;
+        private static bool _isChanging;
 
         public static bool IsChanging => _isChanging;
 
@@ -37,7 +35,7 @@ namespace Monet5379
             SceneFlow.ClearTarget();
         }
 
-        static IEnumerator CoChangeSceneImpl(string previousSceneName, string targetSceneName)
+        private static IEnumerator CoChangeSceneImpl(string previousSceneName, string targetSceneName)
         {
             yield return null;
 
@@ -66,7 +64,7 @@ namespace Monet5379
                 yield break;
             }
 
-            ISceneLoader sceneLoader = Object.FindFirstObjectByType<ISceneLoader>();
+            ISceneLoader sceneLoader = Object.FindAnyObjectByType<ISceneLoader>();
             if (sceneLoader == null)
             {
                 GameLog.Error("ISceneLoader를 구현하는 객체를 찾을 수 없습니다.");

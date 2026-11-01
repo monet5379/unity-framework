@@ -5,13 +5,13 @@ namespace Monet5379
 {
     public sealed partial class GameApp : MonoBehaviour
     {
-        static GameApp _instance;
-        static bool _bootDone;
+        private static GameApp _instance;
+        private static bool _bootDone;
 
         public static GameApp Instance => _instance;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Bootstrap()
+        private static void Bootstrap()
         {
             if (_instance != null)
             {
@@ -23,7 +23,7 @@ namespace Monet5379
             _instance = go.AddComponent<GameApp>();
         }
 
-        void Awake()
+        private void Awake()
         {
             if (_instance != null && _instance != this)
             {
@@ -36,7 +36,7 @@ namespace Monet5379
             OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
         }
 
-        void OnDestroy()
+        private void OnDestroy()
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
             if (_instance == this)
@@ -45,29 +45,30 @@ namespace Monet5379
             }
         }
 
-        void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             switch (scene.name)
             {
                 case GameSceneNames.Splash:
                     HandleSplash();
                     break;
+
                 case GameSceneNames.Loading:
                     HandleLoading();
                     break;
+
                 case GameSceneNames.Title:
                     NotifyOnEnter<GameTitleScene>();
                     break;
+
                 case GameSceneNames.Main:
                     NotifyOnEnter<GameMainScene>();
                     break;
             }
         }
 
-        static void HandleSplash()
+        private static void HandleSplash()
         {
-            NotifyOnEnter<GameSplashScene>();
-
             if (!_bootDone)
             {
                 bool succeeded = GameBoot.TryRun(out _);
@@ -75,15 +76,23 @@ namespace Monet5379
                 _bootDone = true;
             }
 
+            GameSplashScene splash = FindFirstObjectByType<GameSplashScene>(FindObjectsInactive.Include);
+            if (splash != null)
+            {
+                splash.OnEnter();
+                return;
+            }
+
+            Debug.LogWarning("[Monet5379.Framework] GameSplashScene not found; transitioning to Title immediately.");
             GoTo(GameSceneNames.Title);
         }
 
-        static void HandleLoading()
+        private static void HandleLoading()
         {
             NotifyOnEnter<GameLoadingScene>();
         }
 
-        static void NotifyOnEnter<T>() where T : MonoBehaviour, IGameSceneEntry
+        private static void NotifyOnEnter<T>() where T : MonoBehaviour, IGameSceneEntry
         {
             T entry = FindFirstObjectByType<T>(FindObjectsInactive.Include);
             entry?.OnEnter();
