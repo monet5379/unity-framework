@@ -1,13 +1,13 @@
 {
   "dependencies": {
     "com.monet5379.addressable-layout": {
-      "version": "https://github.com/monet5379/unity-addressable.git?path=/project/unity-addressable/Packages/com.monet5379.addressable-layout#v0.7.0",
+      "version": "https://github.com/monet5379/unity-addressable.git?path=/project/unity-addressable/Packages/com.monet5379.addressable-layout#v0.8.0",
       "depth": 0,
       "source": "git",
       "dependencies": {
         "com.unity.addressables": "2.8.1"
       },
-      "hash": "6b627d809066b8dad904fcac49d02b76d6555866"
+      "hash": "81bfd6c8ca408cb8c8474d351cad3397308fca74"
     },
     "com.monet5379.conditional-log": {
       "version": "https://github.com/monet5379/unity-conditional-log.git?path=/Packages/com.monet5379.conditional-log#v0.2.3",
