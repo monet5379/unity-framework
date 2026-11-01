@@ -27,7 +27,7 @@ Optimization·Plan·ADR은 베이스 단계에서 필수가 아니다. 구조 �
 - `Assets/Welcome/` 삭제 (2D 템플릿 잔재, `Unity.2D.Welcome.asmdef` 포함). `ProjectSettings/Packages/com.unity.learn.iet-framework/` 정리 여부 검토
 - `Assets/Project/Editor/`에 Editor 전용 asmdef 추가 (예: `Monet5379.Framework.Editor`, `includePlatforms: Editor`, `Monet5379.Framework` 참조). 에디터 코드가 생길 때 만들어도 된다
 - `Assets/Project/Tests/`에 테스트를 쓸 때 EditMode/PlayMode asmdef 추가
-- **File → Build Settings** 씬 목록: 의도한 부트 순서(`GameSplash` → `GameLoading` → `GameTitle` → `GameMain`)와 Build Settings·Play seam(`GameSplash`부터)이 맞는지 확인. 현재 Build Settings 등록 상태는 Architecture에 적힌 대로다
+- **File → Build Settings** 씬 목록: 네 씬 등록·활성 여부와 Play 첫 씬이 `GameSplash`인지 확인. 런타임 전환 순서는 Architecture 흐름 절을 본다
 - (나중에) asmdef 이름을 Kit 표준 `Game` 계열로 바꾸면 `AGENTS.md` override 표도 같이 고친다
 
 ## 관련 링크

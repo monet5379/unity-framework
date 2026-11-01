@@ -2,6 +2,7 @@
     "name": "Monet5379.Framework",
     "rootNamespace": "Monet5379",
     "references": [
+        "AddressableLayout.Runtime",
         "ConditionalLog.Runtime"
     ],
     "includePlatforms": [],

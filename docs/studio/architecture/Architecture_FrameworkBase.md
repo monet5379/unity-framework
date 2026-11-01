@@ -12,7 +12,7 @@ unity-framework는 출시 타이틀이 아니라 **스튜디오 공통 베이스
 
 ### 포함 범위 (In Scope)
 
-- `Monet5379.Framework` asmdef와 그 안의 공통 스크립트(현재는 ConditionalLog 태그 카탈로그)
+- `Monet5379.Framework` asmdef와 그 안의 공통 스크립트(ConditionalLog 태그 · 엔트리·씬 부트)
 - `Assets/Project/Scenes/`의 공통 씬 에셋 (`GameSplash`, `GameLoading`, `GameTitle`, `GameMain`)
 - Addressables용 **폴더 경로** (`Addressables/Scriptable/Config/`, `Addressables/JSON/`)
 - manifest pin과 `ThirdPartyAdapters/` 등 Game 쪽 연동 자리
@@ -21,7 +21,7 @@ unity-framework는 출시 타이틀이 아니라 **스튜디오 공통 베이스
 
 - `com.monet5379.*` 패키지 **구현** (각 패키지 repo; 여기서는 pin·호출만)
 - 타이틀 GDD·도메인 로직·출시 Player 설정
-- 씬 전환·로딩·Addressables **런타임 파이프라인** (아직 코드 없음 — 아래 흐름 절)
+- place 라벨 preload 정책 · 페이드 · 로딩 UI · typed spawn (타이틀 fork)
 - `Assets/Welcome/` 2D 템플릿 잔재 (삭제는 에디터 체크리스트 — [`docs/studio/README.md`](../README.md))
 
 ## 주요 타입과 관계 (Key Types & Relationships)
@@ -33,7 +33,12 @@ Packages/manifest.json          ← Core·Unity 패키지 pin (버전 정본)
         │
         ▼
 Monet5379.Framework (asmdef)    ← rootNamespace: Monet5379
-        │ references: ConditionalLog.Runtime
+        │ references: AddressableLayout.Runtime · ConditionalLog.Runtime
+        ├── Application/
+        │       GameApp · GameBoot · GameSceneNames · SceneFlow
+        │       IScenePreload · IGameSceneEntry
+        ├── Scene/
+        │       GameSplashScene · GameLoadingScene · GameTitleScene · GameMainScene
         └── Develop/
                 └── GameLogTags   ← [LogTagCatalog] static tags
 
@@ -54,21 +59,38 @@ Assets/Addressables/
 |--------|------|
 | `Monet5379.Framework` | Game(Runtime) 층 asmdef. Kit game 프로필의 Game 역할을 이 repo 이름으로 둔다 |
 | `GameLogTags` | `com.monet5379.conditional-log`용 태그 카탈로그. 대표 태그: Addressables·Resource(Assets), Json·Scriptable(Data) |
-| 공통 씬 4종 | 부트·로딩·타이틀·메인 **씬 에셋**만 존재. 전환 스크립트는 없음 |
+| `GameApp` | DontDestroyOnLoad 엔트리. `RuntimeInitializeOnLoadMethod`로 생성 · `sceneLoaded`에서 공통 씬 흐름 · `GoTo(Title\|Main)` |
+| `GameBoot` | `PathManager.Load()` · `ResourcesManager.PreloadTypeLabels(boot)` (실패 시 로그 후 진행) |
+| `SceneFlow` | Loading 경유 시 `PreviousSceneName` / `TargetSceneName` 전달 |
+| `IScenePreload` | Loading 씬에서 대상 씬 전 optional preload (fork 구현) |
+| `Game*Scene` | 씬에 붙이면 `OnEnter` 훅. 베이스는 비어 있음. 전환은 `GameApp`만 호출 |
+| 공통 씬 4종 | `GameSceneNames` 상수와 Build Settings 등록 씬 이름 일치 |
 
 공유 Core 패키지 id( pin은 manifest만 본다): `com.monet5379.addressable-layout`, `com.monet5379.conditional-log`, `com.monet5379.save-layout`, `com.monet5379.tmp-font-pipeline`.
 
 ## 흐름 (Flow)
 
-*런타임에서 **어떤 순서로 동작하는지** — 구현이 없으면 확인 필요로 남긴다.*
+*Play seam은 `GameSplash`부터다 (`AGENTS.md` behavioral seam).*
 
 ### 런타임 흐름 (Runtime Flow)
 
-1. **확인 필요** — `Assets/Project/Scripts/`에 `SceneManager`·씬 로드 호출이 없다. 씬 간 전환·로딩 파이프라인은 미구현이다.
-2. **확인 필요** — 의도된 Play seam은 `GameSplash.unity`부터다 (`AGENTS.md` behavioral seam). 에디터 Play 시 실제 첫 씬은 Build Settings·에디터 설정에 따른다.
-3. **Build Settings (현재)** — `ProjectSettings/EditorBuildSettings.asset`에 **등록·활성**된 씬은 `Assets/Project/Scenes/GameTitle.unity` 하나뿐이다. `GameSplash` · `GameLoading` · `GameMain`은 에셋으로만 있고 Build 목록에는 없다. 부트 순서를 맞출 때 Build Settings를 갱신한다 (에디터 작업).
+```text
+1. GameSplash (Build Settings 첫 씬)
+   → GameApp 생성 · GameBoot (PathMeta + boot 라벨 preload)
+   → GameLoading (Target=GameTitle)
+   → GameTitle
+2. GameApp.GoTo(GameMain) (타이틀에서 호출)
+   → GameLoading (Target=GameMain)
+   → GameMain
+```
 
-씬 파일 이름만으로 부트 순서를 단정하지 않는다. 순서가 정해지면 이 절을 갱신한다.
+- `GameLoading` 진입 시 씬에 `IScenePreload`가 있으면 `Run(target)` 후 `SceneManager.LoadScene` Single. 없으면 즉시 대상 씬 로드.
+- Addressables **씬** API는 쓰지 않는다. boot preload만 `AddressableLayout.Resource` (`ResourcesManager` · `AddressableLabels.Boot`).
+- 씬 YAML에 `Game*Scene` 컴포넌트를 붙이지 않아도 Splash→Title 자동 전환은 동작한다. 훅만 선택 사항이다.
+
+### Build Settings (현재)
+
+`EditorBuildSettings.asset`에 네 씬 모두 **enabled**: `GameSplash` · `GameTitle` · `GameMain` · `GameLoading`. Play 첫 씬은 목록 **맨 위** `GameSplash`로 둔다. 목록 순서와 런타임 전환 순서는 별개이다.
 
 ## 불변조건과 주의점 (Invariants & Gotchas)
 
@@ -90,7 +112,7 @@ Assets/Addressables/
 | Game asmdef 이름·references | `Assets/Project/Scripts/Monet5379.Framework.asmdef` · `AGENTS.md` override 표 |
 | ConditionalLog 태그 추가 | `Develop/GameLogTags.cs` · 패키지 카탈로그 규약 |
 | Core 버전 올리기 | `Packages/manifest.json`만 · breaking은 패키지 repo 릴리스 노트 |
-| 공통 씬 추가·이름 변경 | `Assets/Project/Scenes/` · Build Settings · behavioral seam 문구 |
+| 공통 씬·부트 흐름 | `Application/GameApp.cs` · `GameBoot.cs` · `Scene/` · `Architecture_FrameworkBase` 흐름 절 |
 | Addressables 데이터 | 3층 경로(AssetsLayout) · Addressables 그룹 설정(`AddressableAssetsData/` — GUID 수동 편집 금지) |
 | Editor 툴 | `Assets/Project/Editor/` + Editor asmdef 추가 (Runtime references 금지) |
 
