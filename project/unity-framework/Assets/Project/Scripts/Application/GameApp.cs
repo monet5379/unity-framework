@@ -3,7 +3,7 @@ using UnityEngine.SceneManagement;
 
 namespace Monet5379
 {
-    public sealed class GameApp : MonoBehaviour
+    public sealed partial class GameApp : MonoBehaviour
     {
         static GameApp _instance;
         static bool _bootDone;
@@ -70,7 +70,8 @@ namespace Monet5379
 
             if (!_bootDone)
             {
-                GameBoot.TryRun(out _);
+                bool succeeded = GameBoot.TryRun(out _);
+                SetBootPreloadResult(succeeded);
                 _bootDone = true;
             }
 
@@ -80,29 +81,6 @@ namespace Monet5379
         static void HandleLoading()
         {
             NotifyOnEnter<GameLoadingScene>();
-
-            string target = SceneFlow.TargetSceneName;
-            if (string.IsNullOrEmpty(target))
-            {
-                Debug.LogError("[Monet5379.Framework] GameLoading entered without TargetSceneName.");
-                return;
-            }
-
-            RunScenePreload(target);
-            SceneManager.LoadScene(target, LoadSceneMode.Single);
-        }
-
-        static void RunScenePreload(string targetSceneName)
-        {
-            MonoBehaviour[] behaviours = FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            for (int i = 0; i < behaviours.Length; i++)
-            {
-                if (behaviours[i] is IScenePreload preload)
-                {
-                    preload.Run(targetSceneName);
-                    return;
-                }
-            }
         }
 
         static void NotifyOnEnter<T>() where T : MonoBehaviour, IGameSceneEntry
@@ -119,8 +97,13 @@ namespace Monet5379
                 return;
             }
 
+            if (SceneTransition.IsChanging)
+            {
+                return;
+            }
+
             string current = SceneManager.GetActiveScene().name;
-            SceneFlow.GoThroughLoading(current, sceneName);
+            SceneTransition.Begin(current, sceneName);
         }
     }
 }

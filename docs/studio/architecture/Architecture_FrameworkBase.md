@@ -21,7 +21,7 @@ unity-framework는 출시 타이틀이 아니라 **스튜디오 공통 베이스
 
 - `com.monet5379.*` 패키지 **구현** (각 패키지 repo; 여기서는 pin·호출만)
 - 타이틀 GDD·도메인 로직·출시 Player 설정
-- place 라벨 preload 정책 · 페이드 · 로딩 UI · typed spawn (타이틀 fork)
+- place·지역 라벨 해석 · 로딩 팁·슬라이더 UI · typed spawn (타이틀 fork). 베이스 **씬 전환 페이드**와, 로딩 씬에 지정한 Addressables 라벨 preload(`GameLoadingPreloadOrchestrator`)는 포함
 - `Assets/Welcome/` 2D 템플릿 잔재 (삭제는 에디터 체크리스트 — [`docs/studio/README.md`](../README.md))
 
 ## 주요 타입과 관계 (Key Types & Relationships)
@@ -33,12 +33,15 @@ Packages/manifest.json          ← Core·Unity 패키지 pin (버전 정본)
         │
         ▼
 Monet5379.Framework (asmdef)    ← rootNamespace: Monet5379
-        │ references: AddressableLayout.Runtime · ConditionalLog.Runtime
+        │ references: AddressableLayout.Runtime · ConditionalLog.Runtime · DOTween.Modules
         ├── Application/
-        │       GameApp · GameBoot · GameSceneNames · SceneFlow
+        │       GameApp · GameBoot · GameSceneNames · SceneFlow · SceneTransition · GameInputGate
         │       IScenePreload · IGameSceneEntry
         ├── Scene/
+        │       ISceneLoader · FadeSceneLoader · GameLoadingPreloadOrchestrator
         │       GameSplashScene · GameLoadingScene · GameTitleScene · GameMainScene
+        ├── UI/Canvas/
+        │       UICanvasGroupFader
         └── Develop/
                 └── GameLogTags   ← [LogTagCatalog] static tags
 
@@ -58,11 +61,14 @@ Assets/Addressables/
 | 식별자 | 역할 |
 |--------|------|
 | `Monet5379.Framework` | Game(Runtime) 층 asmdef. Kit game 프로필의 Game 역할을 이 repo 이름으로 둔다 |
-| `GameLogTags` | `com.monet5379.conditional-log`용 태그 카탈로그. 대표 태그: Addressables·Resource(Assets), Json·Scriptable(Data) |
-| `GameApp` | DontDestroyOnLoad 엔트리. `RuntimeInitializeOnLoadMethod`로 생성 · `sceneLoaded`에서 공통 씬 흐름 · `GoTo(Title\|Main)` |
-| `GameBoot` | `PathManager.Load()` · `ResourcesManager.PreloadTypeLabels(boot)` (실패 시 로그 후 진행) |
-| `SceneFlow` | Loading 경유 시 `PreviousSceneName` / `TargetSceneName` 전달 |
-| `IScenePreload` | Loading 씬에서 대상 씬 전 optional preload (fork 구현) |
+| `GameLogTags` | `com.monet5379.conditional-log`용 태그 카탈로그. 대표 태그: Addressables·Resource(Assets), Json·Scriptable(Data), Scene(Flow) |
+| `GameApp` | DontDestroyOnLoad 엔트리. `RuntimeInitializeOnLoadMethod`로 생성 · `sceneLoaded`에서 공통 씬 흐름 · `GoTo(Title\|Main)` · 전환 finalize 코루틴 호스트 |
+| `GameBoot` | `PathManager.Load()` · `ResourcesManager.PreloadTypeLabels(boot)` (실패 시 로그 후 진행). Splash에서 결과를 `IsBootPreloaded` / `IsBootPreloadFailed`에 반영 |
+| `SceneFlow` | 전환 중 `PreviousSceneName` / `TargetSceneName` 보관 (`SceneTransition`이 설정) |
+| `SceneTransition` | Loading Additive 로드 · 활성 씬 전환 · `ISceneLoader.Load` 위임 |
+| `FadeSceneLoader` | 페이드 인 → 이전 씬 언로드 → 로딩 프리로드 대기 → 대상 Additive → 페이드 아웃 → `CoFinalizeSceneTransition` |
+| `GameLoadingPreloadOrchestrator` | `IScenePreload`. 대상 씬 이름별(없으면 fallback) 라벨을 `ResourcesManager.PreloadTypeLabels`로 로드. `IsSettled` 후 로더가 대상 씬을 연다 |
+| `IScenePreload` | Loading 씬 `OnEnter`에서 `Run(target)`. 베이스 구현은 위 오케스트레이터. 없으면 프리로드 없이 전환 |
 | `Game*Scene` | 씬에 붙이면 `OnEnter` 훅. 베이스는 비어 있음. 전환은 `GameApp`만 호출 |
 | 공통 씬 4종 | `GameSceneNames` 상수와 Build Settings 등록 씬 이름 일치 |
 
@@ -76,16 +82,20 @@ Assets/Addressables/
 
 ```text
 1. GameSplash (Build Settings 첫 씬)
-   → GameApp 생성 · GameBoot (PathMeta + boot 라벨 preload)
-   → GameLoading (Target=GameTitle)
-   → GameTitle
+   → GameApp 생성 · GameBoot (PathMeta + boot 라벨 preload) · boot 플래그
+   → SceneTransition: GameLoading Additive + FadeSceneLoader
+   → GameTitle (Additive, 활성 씬) · Loading 언로드 (finalize)
 2. GameApp.GoTo(GameMain) (타이틀에서 호출)
-   → GameLoading (Target=GameMain)
+   → 동일 additive 전환 경로
    → GameMain
 ```
 
-- `GameLoading` 진입 시 씬에 `IScenePreload`가 있으면 `Run(target)` 후 `SceneManager.LoadScene` Single. 없으면 즉시 대상 씬 로드.
-- Addressables **씬** API는 쓰지 않는다. boot preload만 `AddressableLayout.Resource` (`ResourcesManager` · `AddressableLabels.Boot`).
+- `GoTo`는 `SceneTransition.Begin`만 호출한다. Loading Single 로드는 쓰지 않는다.
+- `GameLoading`은 Additive로 겹친 뒤 `GameLoadingScene.OnEnter`에서 `IScenePreload.Run(target)` (있을 때). `FadeSceneLoader`는 `GameLoadingPreloadOrchestrator.IsSettled` 뒤에 대상 씬을 Additive로 연다.
+- 오케스트레이터 라벨은 `GameLoading` 인스펙터의 대상 씬 항목 또는 fallback 배열. 컴포넌트가 없으면 프리로드 대기를 건너뛴다. 씬 배선은 에디터 작업.
+- `sceneLoaded`(Loading)는 `HandleLoading`에서 대상 씬을 다시 열지 않는다 (Single 로드 제거).
+- `GameLoading.unity`에 `FadeSceneLoader` + 전체 화면 `UICanvasGroupFader` 배선은 에디터 작업 ([`docs/studio/README.md`](../README.md)).
+- Addressables **씬** API는 쓰지 않는다. boot는 `AddressableLabels.Boot`. 전환 중 추가 라벨은 `GameLoadingPreloadOrchestrator`가 `ResourcesManager.PreloadTypeLabels`로 로드한다.
 - 씬 YAML에 `Game*Scene` 컴포넌트를 붙이지 않아도 Splash→Title 자동 전환은 동작한다. 훅만 선택 사항이다.
 
 ### Build Settings (현재)
@@ -112,7 +122,7 @@ Assets/Addressables/
 | Game asmdef 이름·references | `Assets/Project/Scripts/Monet5379.Framework.asmdef` · `AGENTS.md` override 표 |
 | ConditionalLog 태그 추가 | `Develop/GameLogTags.cs` · 패키지 카탈로그 규약 |
 | Core 버전 올리기 | `Packages/manifest.json`만 · breaking은 패키지 repo 릴리스 노트 |
-| 공통 씬·부트 흐름 | `Application/GameApp.cs` · `GameBoot.cs` · `Scene/` · `Architecture_FrameworkBase` 흐름 절 |
+| 공통 씬·부트 흐름 | `Application/GameApp*.cs` · `SceneTransition` · `FadeSceneLoader` · `GameBoot.cs` · `Scene/` · `Architecture_FrameworkBase` 흐름 절 |
 | Addressables 데이터 | 3층 경로(AssetsLayout) · Addressables 그룹 설정(`AddressableAssetsData/` — GUID 수동 편집 금지) |
 | Editor 툴 | `Assets/Project/Editor/` + Editor asmdef 추가 (Runtime references 금지) |
 

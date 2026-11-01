@@ -1,5 +1,3 @@
-using UnityEngine.SceneManagement;
-
 namespace Monet5379
 {
     public static class SceneFlow
@@ -8,11 +6,16 @@ namespace Monet5379
 
         public static string TargetSceneName { get; private set; }
 
-        public static void GoThroughLoading(string previousSceneName, string targetSceneName)
+        public static void SetTransition(string previousSceneName, string targetSceneName)
         {
             PreviousSceneName = previousSceneName;
             TargetSceneName = targetSceneName;
-            SceneManager.LoadScene(GameSceneNames.Loading, LoadSceneMode.Single);
+        }
+
+        public static void ClearTarget()
+        {
+            PreviousSceneName = null;
+            TargetSceneName = null;
         }
     }
 }
