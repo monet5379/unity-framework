@@ -9,7 +9,12 @@ namespace Monet5379
     {
         public const string BootGroupId = "Boot";
 
-        private static readonly string[] BootLabels = { AddressableLabels.Boot };
+        private static readonly string[] BootLabels =
+        {
+            AddressableLabels.Json,
+            AddressableLabels.Scriptable,
+            AddressableLabels.Font.Common,
+        };
 
         private static LoadOperation _operation;
 

@@ -109,7 +109,7 @@ MonoBehaviour:
     m_ProfileVersion: 1
   m_LabelTable:
     m_LabelNames:
-    - Default
+    - boot
     - Scriptable
     - JSON
     - Font_European
@@ -117,6 +117,7 @@ MonoBehaviour:
     - Font_SimplifiedChinese
     - Font_TraditionalChinese
     - Font_Japanese
+    - Font_Common
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: ffb342b2cb753d84084a43136fc77d54, type: 2}

@@ -19,31 +19,31 @@ MonoBehaviour:
     m_Address: Assets/Addressables/Font/Dynamic/NotoSansJP-Regular-Dynamic SDF.asset
     m_ReadOnly: 0
     m_SerializedLabels:
-    - Default
+    - Font_Common
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 266348e2333be31458d2d96a700cfc09
     m_Address: Assets/Addressables/Font/Dynamic/NotoSansTC-Regular-Dynamic SDF.asset
     m_ReadOnly: 0
     m_SerializedLabels:
-    - Default
+    - Font_Common
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5055ed25e01c3e347ac8010552cab8ca
     m_Address: Assets/Addressables/Font/Dynamic/NotoSansSC-Regular-Dynamic SDF.asset
     m_ReadOnly: 0
     m_SerializedLabels:
-    - Default
+    - Font_Common
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9ef3885df13db61408d2444ab10fdb81
     m_Address: Assets/Addressables/Font/Dynamic/NotoSansKR-Regular-Dynamic SDF.asset
     m_ReadOnly: 0
     m_SerializedLabels:
-    - Default
+    - Font_Common
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f8a2e090eafe34e4c9fa221d74a3e19a
     m_Address: Assets/Addressables/Font/Dynamic/NotoSans-Regular-Dynamic SDF.asset
     m_ReadOnly: 0
     m_SerializedLabels:
-    - Default
+    - Font_Common
     FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: e8c72edac459dcb4280f10b5a9fc24c0, type: 2}

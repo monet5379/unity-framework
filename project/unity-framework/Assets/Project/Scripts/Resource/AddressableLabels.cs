@@ -3,7 +3,6 @@ namespace Monet5379
     public static class AddressableLabels
     {
         public const string Default = "default";
-        public const string Boot = "boot";
         public const string Scriptable = "Scriptable";
         public const string Json = "JSON";
 
