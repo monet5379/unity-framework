@@ -1,4 +1,4 @@
-namespace Monet5379.Global
+namespace Monet5379
 {
     public enum GlobalEventType
     {

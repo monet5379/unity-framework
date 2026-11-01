@@ -4,7 +4,7 @@ using System.Reflection;
 using ConditionalLog;
 using UnityEngine;
 
-namespace Monet5379.Global
+namespace Monet5379
 {
     public delegate void GlobalCallback();
 

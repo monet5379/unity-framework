@@ -4,7 +4,9 @@
     "references": [
         "AddressableLayout.Runtime",
         "ConditionalLog.Runtime",
-        "DOTween.Modules"
+        "DOTween.Modules",
+        "Unity.TextMeshPro",
+        "LeanPool"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

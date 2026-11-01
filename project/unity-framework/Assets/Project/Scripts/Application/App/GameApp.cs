@@ -46,6 +46,14 @@ namespace Monet5379
             }
         }
 
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused)
+            {
+                GamePrefs.Flush();
+            }
+        }
+
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             EnsureBootGate(scene.name);

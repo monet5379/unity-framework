@@ -1,0 +1,20 @@
+namespace Monet5379
+{
+    public enum GamePrefTypes
+    {
+        OPTION_LANGUAGE,
+
+        OPTION_MASTER_VOLUME,
+        OPTION_MUSIC_VOLUME,
+        OPTION_AMBIENCE_VOLUME,
+        OPTION_SFX_VOLUME,
+        OPTION_MUTE_MUSIC,
+        OPTION_MUTE_SFX,
+
+        OPTION_USE_FULLSCREEN,
+        OPTION_USE_BORDERLESS,
+        OPTION_USE_VSYNC,
+        OPTION_RESOLUTION_X,
+        OPTION_RESOLUTION_Y,
+    }
+}
