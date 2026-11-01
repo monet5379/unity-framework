@@ -12,5 +12,7 @@ namespace Monet5379
         public static readonly LogTag Scriptable = new LogTag("Scriptable", "Data");
 
         public static readonly LogTag Scene = new LogTag("Scene", "Flow");
+
+        public static readonly LogTag Global = new LogTag("Global", "Event");
     }
 }
