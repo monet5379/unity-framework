@@ -25,7 +25,7 @@ Optimization·Plan·ADR은 베이스 단계에서 필수가 아니다. 구조 �
 아래는 Unity 에디터에서 사람이 직접 한다. `.meta`·asmdef·씬 Build Settings 배선은 에이전트가 하지 않는다.
 
 - `Assets/Welcome/` 삭제 (2D 템플릿 잔재, `Unity.2D.Welcome.asmdef` 포함). `ProjectSettings/Packages/com.unity.learn.iet-framework/` 정리 여부 검토
-- `Assets/Project/Editor/`에 Editor 전용 asmdef 추가 (예: `Monet5379.Framework.Editor`, `includePlatforms: Editor`, `Monet5379.Framework` 참조). 에디터 코드가 생길 때 만들어도 된다
+- `Assets/Project/Editor/Scripts/`에 **`Monet5379.Framework.Editor`** asmdef (`includePlatforms: Editor`, `Monet5379.Framework` 참조). 에디터 전용 C#은 여기에 둔다
 - `Assets/Project/Tests/`에 테스트를 쓸 때 EditMode/PlayMode asmdef 추가
 - **File → Build Settings** 씬 목록: 네 씬 등록·활성 여부와 Play 첫 씬이 `GameSplash`인지 확인. 런타임 전환 순서는 Architecture 흐름 절을 본다
 - (나중에) asmdef 이름을 Kit 표준 `Game` 계열로 바꾸면 `AGENTS.md` override 표도 같이 고친다

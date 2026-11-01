@@ -45,13 +45,35 @@ Monet5379.Framework (asmdef)    ← rootNamespace: Monet5379
         │       GameSplashScene · GameLoadingScene · GameTitleScene · GameMainScene
         ├── UI/Canvas/
         │       UICanvasGroupFader
+        ├── Audio/
+        │       AudioManager · AudioObject · AudioCrossFader
+        │       Enums/              AudioTypes · AudioMixerParameters
+        ├── Data/
+        │       ScriptableDataManager
+        │       Sound/              SoundAsset · SoundNames
+        ├── Setting/
+        │       GameSetting · GameDefine
+        │       Model/              GameAudio · GameLanguage · GameVideo
+        ├── Prefs/
+        │       GamePrefs · GamePrefTypes   ← 언어·오디오·비디오 (PlayerPrefs)
+        ├── Global/
+        │       GlobalEventSystem · GlobalEventType
+        ├── Resource/
+        │       AddressableLabels · GamePrefabSpawn
+        ├── Utility/
+        │       Behaviour/          XBehaviour
+        │       Collections/        Deck · ArrayBuilder · ListMultiMap · SetMultiMap · Order
+        │       Convert/            DataConverter · BitConvert
+        │       Extension/          *Ex (MathEx · StringEx · …) · CollectionEx (`IsValid`)
+        │       Pattern/            Singleton · SingletonMonoBehaviour
+        │       InfiniteLoopDetector
         └── Develop/
                 └── GameLogTags   ← [LogTagCatalog] static tags
 
 Assets/Project/
 ├── Scripts/          ← Monet5379.Framework
 ├── Scenes/           ← GameSplash · GameLoading · GameTitle · GameMain
-├── Editor/           ← 폴더만 (Editor asmdef 없음)
+├── Editor/Scripts/   ← Monet5379.Framework.Editor (Editor 전용)
 ├── Tests/            ← 폴더만
 ├── Content/          ← 폴더만
 └── Scripts/ThirdPartyAdapters/  ← 폴더만 (.meta)
@@ -66,13 +88,23 @@ Assets/Addressables/
 | `Monet5379.Framework` | Game(Runtime) 층 asmdef. Kit game 프로필의 Game 역할을 이 repo 이름으로 둔다 |
 | `GameLogTags` | `com.monet5379.conditional-log`용 태그 카탈로그. 대표 태그: Addressables·Resource(Assets), Json·Scriptable(Data), Scene(Flow) |
 | `GameApp` | DontDestroyOnLoad 엔트리. `RuntimeInitializeOnLoadMethod`로 생성 · `sceneLoaded`에서 공통 씬 흐름 · `GoTo(Title\|Main)` · 전환 finalize 코루틴 호스트 |
-| `GameBoot` | `PathManager.Load()`와 boot 라벨 그룹(`AddressableLabelGroupManager.LoadGroup`). 첫 씬이 `GameSplash`이면 프리로드를 미루고, 그 외 첫 씬은 `LabelLoadMode.Sync`. 로딩 씬은 `LabelLoadMode.Async`로 시작해 `LoadOperation`을 yield한다. 결과는 `IsBootPreloaded` / `IsBootPreloadFailed` |
+| `GameBoot` | `PathManager.Load()`와 `BootLabels`를 `BootGroupId`로 `AddressableLabelGroupManager.LoadGroup`. 라벨은 `JSON` · `Scriptable` · `Font_Common`. 첫 씬이 `GameSplash`이면 프리로드를 미루고, 그 외 첫 씬은 `LabelLoadMode.Sync`. 로딩 씬은 `LabelLoadMode.Async`로 시작해 `LoadOperation`을 yield한다. 결과는 `IsBootPreloaded` / `IsBootPreloadFailed` |
 | `SceneFlow` | 전환 중 `PreviousSceneName` / `TargetSceneName` 보관 (`SceneTransition`이 설정) |
 | `SceneTransition` | Loading Additive 로드 · 활성 씬 전환 · `ISceneLoader.Load` 위임 |
 | `FadeSceneLoader` | 페이드 인 → 이전 씬 언로드 → 부트 실패 핸들러가 있으면 선택까지 대기 → 로딩 프리로드 대기 → 대상 Additive → 페이드 아웃 → `CoFinalizeSceneTransition` |
 | `GameLoadingPreloadOrchestrator` | `IScenePreload`. 부트가 안 끝났으면 `GameApp.PreloadBootIfNeeded(Async)` 후 `BootPreloadOperation`을 yield하고 진행률을 슬라이더 0~0.80에 매핑한다. 이어서 `GameLoadingPreloadLabels` 대상 씬 라벨을 `PreloadTypeLabels`로 로드해 0.80~1로 올린다. `IsSettled` 뒤 로더가 대상 씬을 연다 |
 | `IScenePreload` | Loading 씬 `OnEnter`에서 `Run(target)`. 베이스 구현은 위 오케스트레이터. 없으면 프리로드 없이 전환 |
 | `Game*Scene` | 씬에 붙이면 `OnEnter` 훅. 베이스는 비어 있음. 전환은 `GameApp`만 호출 |
+| `GamePrefs` | 언어·오디오·비디오(해상도·전체화면 등) 기기 로컬 설정. `GamePrefTypes` 이름으로 `PlayerPrefs`에 바로 Set/Get. 디스크 기록은 `Flush` → `PlayerPrefs.Save`. 포커스 상실·`GameApp` 일시정지·종료에 호출. 세이브 레이아웃과 분리 |
+| `GameSetting` | `Initialize()`에서 `GameAudio` · `GameLanguage` · `GameVideo`만 `Load()`. 타이틀 플레이 옵션·치트 키는 베이스에 없음 |
+| `ScriptableDataManager` | 런타임 `SoundAsset` 등록·조회. 사운드 키는 `SoundNames` enum |
+| `AudioManager` | BGM·앰비언스·SFX 재생. `ScriptableDataManager`·`GameSetting.Audio`와 연동 |
+| `GlobalEventSystem` | 전역 이벤트 디스패치 (`GlobalEventType`) |
+| `CollectionEx` | `Extension/CollectionEx.cs`. `T[]`·`List<>`(인덱스 포함)·`SoundAsset`용 `IsValid` extension. `AudioManager`·`Deck` 등 |
+| `DataConverter` · `BitConvert` | `Utility/Convert/`. enum·문자열·비트 변환. **`Scripts/Data/`(SO·매니저)와 경로·역할 구분** |
+| `Deck<T>` · `ArrayBuilder<T>` | 컬렉션 유틸. 베이스에서는 오디오 SFX 풀(`AudioManager`) 등 장르 중립 용도 |
+| `XBehaviour` | `MonoBehaviour` 베이스. 파괴·계층 활성·UnityEvent 정리 |
+| `InfiniteLoopDetector` | 에디터 `#if UNITY_EDITOR` 루프 감지. Runtime asmdef에 두어 `ComponentEx` 등에서 참조 |
 | 공통 씬 4종 | `GameSceneNames` 상수와 Build Settings 등록 씬 이름 일치 |
 
 공유 Core 패키지 id( pin은 manifest만 본다): `com.monet5379.addressable-layout`, `com.monet5379.conditional-log`, `com.monet5379.save-layout`, `com.monet5379.tmp-font-pipeline`.
@@ -101,7 +133,7 @@ Assets/Addressables/
 - 오케스트레이터 라벨은 `GameLoadingPreloadLabels.Resolve(target)` 코드 정본(타이틀 fork에서 편집). 컴포넌트가 없으면 프리로드 대기를 건너뛴다. `GameLoading` 씬에는 오케스트레이터 컴포넌트만 두고 라벨은 인스펙터에 넣지 않는다.
 - `sceneLoaded`(Loading)는 `HandleLoading`에서 대상 씬을 다시 열지 않는다 (Single 로드 제거).
 - `GameLoading.unity`에 `FadeSceneLoader` + 전체 화면 `UICanvasGroupFader` 배선은 에디터 작업 ([`docs/studio/README.md`](../README.md)).
-- Addressables **씬** API는 쓰지 않는다. boot는 `AddressableLabels.Boot` 그룹(`GameBoot.BootGroupId`). 전환 중 추가 라벨은 `GameLoadingPreloadOrchestrator`가 `ResourcesManager.PreloadTypeLabels`로 로드한다.
+- Addressables **씬** API는 쓰지 않는다. 부트 적재는 `GameBoot.BootLabels`를 `GameBoot.BootGroupId`로 로드한다. `boot` 라벨은 쓰지 않는다. 전환 중 추가 라벨은 `GameLoadingPreloadOrchestrator`가 `ResourcesManager.PreloadTypeLabels`로 로드한다.
 - 씬 YAML에 `Game*Scene` 컴포넌트를 붙이지 않아도 Splash→Title 자동 전환은 동작한다. 훅만 선택 사항이다.
 
 ### Build Settings (현재)
@@ -115,10 +147,14 @@ Assets/Addressables/
 - **참조 방향:** Game(`Monet5379.Framework`) → Core UPM만. Core가 Game asmdef를 참조하지 않는다.
 - **패키지:** `Library/PackageCache`와 패키지 **소스**를 이 repo에서 수정하지 않는다. 올릴 때는 `manifest.json`만 고친다.
 - **ThirdParty / Plugins:** 벤더 원본 수정 금지. SDK 연동은 `Project/Scripts/ThirdPartyAdapters/` 등 Game 쪽만.
-- **Runtime / Editor:** Runtime asmdef는 Editor asmdef를 references에 넣지 않는다. Editor asmdef는 아직 없다.
+- **Runtime / Editor:** Runtime asmdef는 Editor asmdef를 references에 넣지 않는다. `Monet5379.Framework.Editor`는 `Assets/Project/Editor/Scripts/`에 두고 `Monet5379.Framework`만 참조한다.
 - **Addressables 경로:** Scriptable Config는 `Addressables/Scriptable/Config/`, JSON 표·스트링은 `Addressables/JSON/`. `Resources/`와 동일 키 이중 등록 금지 ([AssetsLayout.md](../../../unity-studio-kit/docs/game/AssetsLayout.md)).
 - **문서 vs manifest:** 패키지 **버전 숫자**는 README·Architecture에 복사하지 않고 `Packages/manifest.json`만 본다.
 - **부트 실패:** 베이스는 상태와 `SetBootFailureHandler` · `RetryBootPreload` · `EnterBootFallback`만 제공한다. 핸들러 없이 `IsBootFallback`을 기다리지 않는다. 제한 모드의 플레이 가능 범위는 타이틀이 정한다.
+- **네임스페이스:** `Monet5379.Framework` asmdef의 `rootNamespace`와 동일하게 런타임 타입은 **`Monet5379` 하나**만 쓴다. 하위 네임스페이스(`Monet5379.Setting` 등)는 두지 않는다. 폴더(`Setting/` · `Data/` 등)는 배치·탐색용이다.
+- **Utility vs Data 경로:** `Scripts/Data/`는 Scriptable·사운드 SO·`ScriptableDataManager` 도메인이다. enum·문자열·비트 변환은 **`Utility/Convert/`**(`DataConverter`, `BitConvert`)에 둔다. **`Utility/Data/`는 쓰지 않는다** (과거 `DataValidator` 등 JSON 행 검증은 베이스에서 제거·`CollectionEx`로 대체).
+- **Utility 범위:** 베이스 `Utility/`는 장르 중립 extension·컬렉션·패턴만. 타이틀 전용 규칙(`StatEx`, `Gacha`, 도메인 `*Ex` 등)은 fork repo에 둔다.
+- **기기 로컬 설정:** 베이스 `GamePrefTypes`는 **언어·오디오·비디오**만 다룬다. 플레이 옵션·치트·개발자 전용 PlayerPrefs 키는 타이틀 fork에서 추가한다. 읽기/쓰기는 `GameSetting` 모델과 `GamePrefs`만 쓰고, `com.monet5379.save-layout`에 설정 슬롯을 두지 않는다. 키는 enum 이름이다. 값은 Set 직후 메모리에 있고, `Flush`가 디스크에 쓴다. 모바일·콘솔 일시정지와 PC 포커스 상실·종료가 그 기록 시점이다. 에디터와 Development 빌드 접두어는 `DEV_MONET5379_`, 그 외는 `MONET5379_`이다.
 
 ## 변경 가이드 (Change Guidelines)
 
@@ -130,8 +166,10 @@ Assets/Addressables/
 | ConditionalLog 태그 추가 | `Develop/GameLogTags.cs` · 패키지 카탈로그 규약 |
 | Core 버전 올리기 | `Packages/manifest.json`만 · breaking은 패키지 repo 릴리스 노트 |
 | 공통 씬·부트 흐름 | `Application/App/` · `Application/Boot/` · `Application/SceneTransition/` · `FadeSceneLoader` · `Scene/` · `Architecture_FrameworkBase` 흐름 절 |
+| 기기 로컬 설정 키 | `Prefs/GamePrefTypes.cs`(언어·오디오·비디오만) · 읽기/쓰기는 `Setting/` · 디스크는 `GamePrefs.Flush` |
 | Addressables 데이터 | 3층 경로(AssetsLayout) · Addressables 그룹 설정(`AddressableAssetsData/` — GUID 수동 편집 금지) |
-| Editor 툴 | `Assets/Project/Editor/` + Editor asmdef 추가 (Runtime references 금지) |
+| Editor 툴 | `Assets/Project/Editor/Scripts/` · `Monet5379.Framework.Editor.asmdef` (Runtime references 금지) |
+| Utility 배치 | SO·매니저는 `Data/` · 변환은 `Utility/Convert/` · `IsValid` extension은 `Utility/Extension/CollectionEx.cs` · PascalCase 하위 폴더(`Collections/`, `Convert/`) |
 
 구조·계약이 바뀌면 이 파일 해당 절만 갱신한다. 에디터 전용 작업 목록은 [`docs/studio/README.md`](../README.md) 체크리스트를 본다.
 
