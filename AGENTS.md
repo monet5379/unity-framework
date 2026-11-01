@@ -91,9 +91,20 @@ Kit CommitMessages (`unity-studio-kit/docs/common/CommitMessages.md`)를 따르�
 | 항목 | 값 |
 |------|-----|
 | 언어 | 한글 (Kit 기본) |
-| scope (정본) | `framework`, `scenes`, `addressables`, `packages`, `docs`, `ci` |
+| scope (정본) | 아래 Scope 표 |
 | 패치노트·버전 경로 | (선택) — |
 | 제목 이슈 번호 | 없음 (footer만) |
+
+| Scope | 해당 |
+|-------|------|
+| `framework` | `project/unity-framework/Assets/Project/Scripts/` · `Assets/Project/Editor/` · `ProjectSettings/`(스크립팅·품질 등 게임 공통) · `Assets/Settings/`(URP 등 프로젝트 설정) |
+| `scenes` | `Assets/Project/Scenes/` · 씬 전환·로딩 배선(`Scripts/Scene/` 등) |
+| `addressables` | `Assets/Addressables/` · `Assets/AddressableAssetsData/` · `Assets/Resources/Data/PathMetaData.json` · Addressables·preload·라벨(`Scripts/Resource/` 등) |
+| `packages` | Git 루트 `Packages/manifest.json` · `packages-lock.json` · UPM pin·로컬 패키지 경로 |
+| `docs` | `docs/` · 루트 `README.md` |
+| `ci` | `.github/` · Git 루트 `scripts/`(CI·Unity CLI 래퍼) |
+
+애매하면 가장 좁은 scope 하나. 한 커밋에 서로 다른 scope의 대형 변경을 섞지 않는다. scope 생략은 Kit CommitMessages와 같다.
 
 ### 자주 쓰는 경로
 
