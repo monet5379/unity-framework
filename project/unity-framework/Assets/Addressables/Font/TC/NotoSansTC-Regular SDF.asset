@@ -170,18 +170,18 @@ MonoBehaviour:
   m_AtlasPopulationMode: 0
   InternalDynamicOS: 0
   m_GlyphTable:
-  - m_Index: 20343
+  - m_Index: 64
     m_Metrics:
-      m_Width: 27.359375
-      m_Height: 27.359375
-      m_HorizontalBearingX: 31.59375
-      m_HorizontalBearingY: 47.796875
-      m_HorizontalAdvance: 90
+      m_Width: 47.875
+      m_Height: 5.390625
+      m_HorizontalBearingX: 1.171875
+      m_HorizontalBearingY: -7.203125
+      m_HorizontalAdvance: 50.3125
     m_GlyphRect:
-      m_X: 10
-      m_Y: 10
-      m_Width: 28
-      m_Height: 28
+      m_X: 111
+      m_Y: 320
+      m_Width: 49
+      m_Height: 6
     m_Scale: 1
     m_AtlasIndex: 0
     m_ClassDefinitionType: 0
@@ -335,6 +335,21 @@ MonoBehaviour:
     m_Scale: 1
     m_AtlasIndex: 0
     m_ClassDefinitionType: 0
+  - m_Index: 20343
+    m_Metrics:
+      m_Width: 27.359375
+      m_Height: 27.359375
+      m_HorizontalBearingX: 31.59375
+      m_HorizontalBearingY: 47.796875
+      m_HorizontalAdvance: 90
+    m_GlyphRect:
+      m_X: 10
+      m_Y: 10
+      m_Width: 28
+      m_Height: 28
+    m_Scale: 1
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
   - m_Index: 20345
     m_Metrics:
       m_Width: 17.546875
@@ -350,22 +365,11 @@ MonoBehaviour:
     m_Scale: 1
     m_AtlasIndex: 0
     m_ClassDefinitionType: 0
-  - m_Index: 64
-    m_Metrics:
-      m_Width: 47.875
-      m_Height: 5.390625
-      m_HorizontalBearingX: 1.171875
-      m_HorizontalBearingY: -7.203125
-      m_HorizontalAdvance: 50.3125
-    m_GlyphRect:
-      m_X: 111
-      m_Y: 320
-      m_Width: 49
-      m_Height: 6
-    m_Scale: 1
-    m_AtlasIndex: 0
-    m_ClassDefinitionType: 0
   m_CharacterTable:
+  - m_ElementType: 1
+    m_Unicode: 95
+    m_GlyphIndex: 64
+    m_Scale: 1
   - m_ElementType: 1
     m_Unicode: 12290
     m_GlyphIndex: 20343
@@ -413,10 +417,6 @@ MonoBehaviour:
   - m_ElementType: 1
     m_Unicode: 65292
     m_GlyphIndex: 20345
-    m_Scale: 1
-  - m_ElementType: 1
-    m_Unicode: 95
-    m_GlyphIndex: 64
     m_Scale: 1
   m_AtlasTextures:
   - {fileID: 6315358942607801235}
@@ -541,7 +541,8 @@ MonoBehaviour:
     m_MarkToBaseAdjustmentRecords: []
     m_MarkToMarkAdjustmentRecords: []
   m_ShouldReimportFontFeatures: 0
-  m_FallbackFontAssetTable: []
+  m_FallbackFontAssetTable:
+  - {fileID: 11400000, guid: 9f0db502811c2d34e9da15a452cbdd18, type: 2}
   m_FontWeightTable:
   - regularTypeface: {fileID: 0}
     italicTypeface: {fileID: 0}

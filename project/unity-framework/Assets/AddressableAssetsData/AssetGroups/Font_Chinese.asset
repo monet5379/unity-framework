@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Font_Chinese
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Font_Chinese
+  m_GUID: 335985927758ccb468c1f9973cd4a7a4
+  m_SerializeEntries:
+  - m_GUID: 0974c481de71d5c4385dd2015656d394
+    m_Address: Assets/Addressables/Font/TC/NotoSansTC-Regular SDF.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Font_TraditionalChinese
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 753d0b19b662e4e49913ae6d586935e2
+    m_Address: Assets/Addressables/Font/TC/NotoSansTC-Medium SDF.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Font_TraditionalChinese
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9f0db502811c2d34e9da15a452cbdd18
+    m_Address: Assets/Addressables/Font/SC/NotoSansSC-Regular SDF.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Font_SimplifiedChinese
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d910dd0aa0fdcf7439d9dacfb428911e
+    m_Address: Assets/Addressables/Font/SC/NotoSansSC-Medium SDF.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Font_SimplifiedChinese
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: e8c72edac459dcb4280f10b5a9fc24c0, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: f832035177bccd747bb0c9978c8b1a78, type: 2}
+    - {fileID: 11400000, guid: 0f70c919e10c50144bfed5fabc47f624, type: 2}

@@ -26,11 +26,11 @@ MonoBehaviour:
   m_InternalBundleIdMode: 1
   m_AssetLoadMode: 0
   m_BundledAssetProviderType:
-    m_AssemblyName: 
-    m_ClassName: 
+    m_AssemblyName: Unity.ResourceManager, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    m_ClassName: UnityEngine.ResourceManagement.ResourceProviders.BundledAssetProvider
   m_AssetBundleProviderType:
-    m_AssemblyName: 
-    m_ClassName: 
+    m_AssemblyName: Unity.ResourceManager, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    m_ClassName: UnityEngine.ResourceManagement.ResourceProviders.AssetBundleProvider
   m_IgnoreUnsupportedFilesInBuild: 0
   m_UniqueBundleIds: 0
   m_EnableJsonCatalog: 0
@@ -63,7 +63,14 @@ MonoBehaviour:
   m_BuildAddressablesWithPlayerBuild: 0
   m_overridePlayerVersion: '[UnityEditor.PlayerSettings.bundleVersion]'
   m_GroupAssets:
+  - {fileID: 11400000, guid: 720a8700f39ca4a4faf0fdab283d0569, type: 2}
+  - {fileID: 11400000, guid: bb72931972412bb418a185f716f70deb, type: 2}
+  - {fileID: 11400000, guid: 1c2f6e9f36a88ce49b0b5cff6666c3c9, type: 2}
+  - {fileID: 11400000, guid: b4c037471a7bc2e4fb1beda5ccb7d659, type: 2}
+  - {fileID: 11400000, guid: 1ee6cbd11d1c0384eba21792243d1172, type: 2}
   - {fileID: 11400000, guid: f85ef4ec243ccab4881e073382218adc, type: 2}
+  - {fileID: 11400000, guid: 48bf82fc02cc2cf459c415c9c199a984, type: 2}
+  - {fileID: 11400000, guid: 9a5b8a1385a1c0844aed7b3b7164f9b8, type: 2}
   m_BuildSettings:
     m_LogResourceManagerExceptions: 1
     m_BundleBuildPath: Temp/com.unity.addressables/AssetBundles
@@ -102,7 +109,14 @@ MonoBehaviour:
     m_ProfileVersion: 1
   m_LabelTable:
     m_LabelNames:
-    - default
+    - Default
+    - Scriptable
+    - JSON
+    - Font_European
+    - Font_Korean
+    - Font_SimplifiedChinese
+    - Font_TraditionalChinese
+    - Font_Japanese
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: ffb342b2cb753d84084a43136fc77d54, type: 2}

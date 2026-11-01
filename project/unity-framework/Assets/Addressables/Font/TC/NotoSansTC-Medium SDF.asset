@@ -246,21 +246,6 @@ MonoBehaviour:
     m_Scale: 1
     m_AtlasIndex: 0
     m_ClassDefinitionType: 0
-  - m_Index: 20343
-    m_Metrics:
-      m_Width: 28.078125
-      m_Height: 28.09375
-      m_HorizontalBearingX: 31.234375
-      m_HorizontalBearingY: 48.15625
-      m_HorizontalAdvance: 90
-    m_GlyphRect:
-      m_X: 112
-      m_Y: 10
-      m_Width: 29
-      m_Height: 29
-    m_Scale: 1
-    m_AtlasIndex: 0
-    m_ClassDefinitionType: 0
   - m_Index: 2701
     m_Metrics:
       m_Width: 82.796875
@@ -498,21 +483,6 @@ MonoBehaviour:
       m_Y: 343
       m_Width: 85
       m_Height: 84
-    m_Scale: 1
-    m_AtlasIndex: 0
-    m_ClassDefinitionType: 0
-  - m_Index: 20282
-    m_Metrics:
-      m_Width: 84.765625
-      m_Height: 78.5625
-      m_HorizontalBearingX: 2.796875
-      m_HorizontalBearingY: 73.34375
-      m_HorizontalAdvance: 90
-    m_GlyphRect:
-      m_X: 878
-      m_Y: 10
-      m_Width: 86
-      m_Height: 80
     m_Scale: 1
     m_AtlasIndex: 0
     m_ClassDefinitionType: 0
@@ -2001,6 +1971,36 @@ MonoBehaviour:
     m_Scale: 1
     m_AtlasIndex: 0
     m_ClassDefinitionType: 0
+  - m_Index: 20282
+    m_Metrics:
+      m_Width: 84.765625
+      m_Height: 78.5625
+      m_HorizontalBearingX: 2.796875
+      m_HorizontalBearingY: 73.34375
+      m_HorizontalAdvance: 90
+    m_GlyphRect:
+      m_X: 878
+      m_Y: 10
+      m_Width: 86
+      m_Height: 80
+    m_Scale: 1
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
+  - m_Index: 20343
+    m_Metrics:
+      m_Width: 28.078125
+      m_Height: 28.09375
+      m_HorizontalBearingX: 31.234375
+      m_HorizontalBearingY: 48.15625
+      m_HorizontalAdvance: 90
+    m_GlyphRect:
+      m_X: 112
+      m_Y: 10
+      m_Width: 29
+      m_Height: 29
+    m_Scale: 1
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
   m_CharacterTable:
   - m_ElementType: 1
     m_Unicode: 46
@@ -3361,7 +3361,8 @@ MonoBehaviour:
     m_MarkToBaseAdjustmentRecords: []
     m_MarkToMarkAdjustmentRecords: []
   m_ShouldReimportFontFeatures: 0
-  m_FallbackFontAssetTable: []
+  m_FallbackFontAssetTable:
+  - {fileID: 11400000, guid: d910dd0aa0fdcf7439d9dacfb428911e, type: 2}
   m_FontWeightTable:
   - regularTypeface: {fileID: 0}
     italicTypeface: {fileID: 0}

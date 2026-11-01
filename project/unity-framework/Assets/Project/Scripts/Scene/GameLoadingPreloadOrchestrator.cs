@@ -8,15 +8,7 @@ namespace Monet5379
 {
     public sealed class GameLoadingPreloadOrchestrator : MonoBehaviour, IScenePreload
     {
-        [Serializable]
-        public struct TargetLabels
-        {
-            public string TargetSceneName;
-            public string[] Labels;
-        }
-
-        [SerializeField] private TargetLabels[] _targets;
-        [SerializeField] private string[] _fallbackLabels;
+        private const float BootProgressEnd = 0.80f;
 
         public bool IsSettled { get; private set; }
 
@@ -37,11 +29,30 @@ namespace Monet5379
             StartCoroutine(CoRun(targetSceneName));
         }
 
+        private void OnDestroy()
+        {
+            LoadOperation operation = GameApp.BootPreloadOperation;
+            if (operation != null)
+            {
+                operation.ProgressChanged -= OnBootProgress;
+            }
+        }
+
         private IEnumerator CoRun(string targetSceneName)
         {
             IsRunning = true;
             SetProgress(0f);
             yield return null;
+
+            yield return CoBoot();
+
+            if (GameApp.IsBootFallback)
+            {
+                SetProgress(1f);
+                IsRunning = false;
+                IsSettled = true;
+                yield break;
+            }
 
             string[] labels = ResolveLabels(targetSceneName);
             try
@@ -58,7 +69,7 @@ namespace Monet5379
                         }
 
                         ResourcesManager.PreloadTypeLabels(label);
-                        SetProgress((float)(i + 1) / labels.Length);
+                        SetProgress(Mathf.Lerp(BootProgressEnd, 1f, (float)(i + 1) / labels.Length));
                     }
                 }
                 else
@@ -76,26 +87,66 @@ namespace Monet5379
             IsSettled = true;
         }
 
+        private IEnumerator CoBoot()
+        {
+            if (GameApp.IsBootPreloaded || GameApp.IsBootFallback)
+            {
+                SetProgress(BootProgressEnd);
+                yield break;
+            }
+
+            if (!GameApp.IsBootPreloading)
+            {
+                GameApp.PreloadBootIfNeeded(LabelLoadMode.Async);
+            }
+
+            LoadOperation operation = GameApp.BootPreloadOperation;
+            if (operation != null)
+            {
+                operation.ProgressChanged += OnBootProgress;
+                OnBootProgress(operation.Progress);
+                if (!operation.IsDone)
+                {
+                    yield return operation;
+                }
+
+                operation.ProgressChanged -= OnBootProgress;
+                GameBoot.Apply(operation);
+            }
+
+            if (!GameApp.IsBootPreloaded && !GameApp.IsBootFallback)
+            {
+                yield return GameApp.WaitForBootPreloadSettled();
+            }
+
+            if (GameApp.IsBootPreloadFailed && !GameApp.IsBootFallback && GameApp.HasBootFailureHandler)
+            {
+                yield return new WaitUntil(
+                    () => GameApp.IsBootPreloaded
+                        || GameApp.IsBootFallback
+                        || !GameApp.HasBootFailureHandler);
+            }
+
+            if (!GameApp.IsBootFallback)
+            {
+                SetProgress(Mathf.Max(Progress, BootProgressEnd));
+            }
+        }
+
+        private void OnBootProgress(float progress)
+        {
+            SetProgress(Mathf.Lerp(0f, BootProgressEnd, Mathf.Clamp01(progress)));
+        }
+
         private void SetProgress(float progress)
         {
             Progress = Mathf.Clamp01(progress);
             ProgressChanged?.Invoke(Progress);
         }
 
-        private string[] ResolveLabels(string targetSceneName)
+        private static string[] ResolveLabels(string targetSceneName)
         {
-            if (_targets != null)
-            {
-                for (int i = 0; i < _targets.Length; i++)
-                {
-                    if (_targets[i].TargetSceneName == targetSceneName)
-                    {
-                        return _targets[i].Labels;
-                    }
-                }
-            }
-
-            return _fallbackLabels;
+            return GameLoadingPreloadLabels.Resolve(targetSceneName);
         }
     }
 }

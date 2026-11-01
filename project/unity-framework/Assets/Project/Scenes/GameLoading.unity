@@ -252,8 +252,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00a54df6dfaeb0c4e87e6c4e5ba75b48, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Monet5379.Framework::Monet5379.GameLoadingPreloadOrchestrator
-  _targets: []
-  _fallbackLabels: []
 --- !u!1 &491263711
 GameObject:
   m_ObjectHideFlags: 0

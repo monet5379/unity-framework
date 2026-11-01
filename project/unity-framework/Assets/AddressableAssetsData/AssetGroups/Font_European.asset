@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Font_European
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Font_European
+  m_GUID: 2ab87573d1bd5f14f8845d5de44bcb61
+  m_SerializeEntries:
+  - m_GUID: 08584b2aa1a5c5847b3c860166bb7c20
+    m_Address: Assets/Addressables/Font/EN/NotoSans-Regular SDF.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Font_European
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 18a67edda18d76644b21e37c817f9cfa
+    m_Address: Assets/Addressables/Font/EN/NotoSans-Medium SDF.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Font_European
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: e8c72edac459dcb4280f10b5a9fc24c0, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: f990a003ad9aaec44b9691ca33487483, type: 2}
+    - {fileID: 11400000, guid: 0063ba56ad3019145afde514571fb5e8, type: 2}

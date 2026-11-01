@@ -1,3 +1,5 @@
+using AddressableLayout.Resource;
+using ConditionalLog;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -5,7 +7,7 @@ namespace Monet5379
 {
     public sealed partial class GameApp : MonoBehaviour
     {
-        private static bool _bootDone;
+        private static bool _bootGateDecided;
 
         public static GameApp Instance { get; private set; }
 
@@ -46,6 +48,7 @@ namespace Monet5379
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            EnsureBootGate(scene.name);
             switch (scene.name)
             {
                 case GameSceneNames.Splash:
@@ -66,16 +69,28 @@ namespace Monet5379
             }
         }
 
-        [System.Obsolete]
-        private static void HandleSplash()
+        private static void EnsureBootGate(string sceneName)
         {
-            if (!_bootDone)
+            if (_bootGateDecided)
             {
-                bool succeeded = GameBoot.TryRun(out string errorMessage);
-                SetBootPreloadResult(succeeded, errorMessage);
-                _bootDone = true;
+                return;
             }
 
+            _bootGateDecided = true;
+            if (sceneName == GameSceneNames.Splash)
+            {
+                GameBoot.LoadPaths();
+                GameLog.Progress(
+                    GameLogTags.Resource,
+                    "[PreloadBoot] GameSplash 진입: 부트 프리로드를 건너뜁니다. GameLoading에서 비동기로 시작합니다.");
+                return;
+            }
+
+            PreloadBootIfNeeded(LabelLoadMode.Sync);
+        }
+
+        private static void HandleSplash()
+        {
             GameSplashScene splash = FindAnyObjectByType<GameSplashScene>(FindObjectsInactive.Include);
             if (splash != null)
             {
@@ -92,7 +107,6 @@ namespace Monet5379
             NotifyOnEnter<GameLoadingScene>();
         }
 
-        [System.Obsolete]
         private static void NotifyOnEnter<T>() where T : MonoBehaviour, IGameSceneEntry
         {
             T entry = FindAnyObjectByType<T>(FindObjectsInactive.Include);

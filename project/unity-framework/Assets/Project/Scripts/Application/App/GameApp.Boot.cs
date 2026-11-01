@@ -1,3 +1,4 @@
+using AddressableLayout.Resource;
 using System;
 using UnityEngine;
 
@@ -13,6 +14,10 @@ namespace Monet5379
 
         public static bool IsBootPreloaded => _bootPreloaded;
 
+        public static bool IsBootPreloading => GameBoot.IsPreloading;
+
+        public static LoadOperation BootPreloadOperation => GameBoot.Operation;
+
         public static bool IsBootPreloadFailed => _bootPreloadFailed;
 
         public static bool IsBootFallback => _bootFallback;
@@ -26,6 +31,11 @@ namespace Monet5379
             _bootFailureHandler = handler;
         }
 
+        public static void PreloadBootIfNeeded(LabelLoadMode mode)
+        {
+            GameBoot.PreloadIfNeeded(mode);
+        }
+
         public static bool RetryBootPreload()
         {
             if (!_bootPreloadFailed || _bootFallback)
@@ -35,9 +45,9 @@ namespace Monet5379
 
             _bootPreloaded = false;
             _bootPreloadFailed = false;
-            bool succeeded = GameBoot.TryRun(out string errorMessage);
-            SetBootPreloadResult(succeeded, errorMessage);
-            return succeeded;
+            _bootPreloadError = null;
+            GameBoot.Retry();
+            return _bootPreloaded;
         }
 
         public static void EnterBootFallback()
@@ -60,7 +70,7 @@ namespace Monet5379
             _bootFailureHandler?.Invoke(_bootPreloadError);
         }
 
-        private static void SetBootPreloadResult(bool succeeded, string errorMessage)
+        internal static void SetBootPreloadResult(bool succeeded, string errorMessage)
         {
             _bootPreloaded = succeeded;
             _bootPreloadFailed = !succeeded;

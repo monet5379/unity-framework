@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Font_Japanese
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Font_Japanese
+  m_GUID: 52153376fe39b6243b475fb7525e7541
+  m_SerializeEntries:
+  - m_GUID: 40123500ce12d8c4b8663163b8961184
+    m_Address: Assets/Addressables/Font/JP/NotoSansJP-Medium SDF.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Font_Japanese
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fb46e416aba07cd45be16bdb29bff3c7
+    m_Address: Assets/Addressables/Font/JP/NotoSansJP-Regular SDF.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Font_Japanese
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: e8c72edac459dcb4280f10b5a9fc24c0, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 635338ba5f263cf449e146e8a4230448, type: 2}
+    - {fileID: 11400000, guid: 1937df98be9aa6949aed924a0477d314, type: 2}

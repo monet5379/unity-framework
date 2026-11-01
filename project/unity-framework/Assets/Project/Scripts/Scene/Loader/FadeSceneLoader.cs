@@ -1,3 +1,4 @@
+using AddressableLayout.Resource;
 using ConditionalLog;
 using System.Collections;
 using UnityEngine;
@@ -80,6 +81,11 @@ namespace Monet5379
 
             if (!GameApp.IsBootPreloaded && !GameApp.IsBootFallback)
             {
+                if (!GameApp.IsBootPreloadFailed && !GameApp.IsBootPreloading)
+                {
+                    GameApp.PreloadBootIfNeeded(LabelLoadMode.Async);
+                }
+
                 GameLog.Progress(
                     GameLogTags.Scene,
                     "OnAsyncSceneLoad::부트 프리로드 완료를 기다립니다. 대상: {0}",
@@ -176,7 +182,8 @@ namespace Monet5379
             }
 
             GameLog.Progress(GameLogTags.Scene, "OnAsyncSceneLoad::로딩 프리로드 완료를 기다립니다.");
-            yield return new WaitUntil(() => orchestrator == null || orchestrator.IsSettled);
+            yield return new WaitUntil(
+                () => orchestrator == null || orchestrator.IsSettled || GameApp.IsBootFallback);
         }
 
         private GameLoadingPreloadOrchestrator FindPreloadOrchestrator()

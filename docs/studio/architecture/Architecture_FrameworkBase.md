@@ -66,11 +66,11 @@ Assets/Addressables/
 | `Monet5379.Framework` | Game(Runtime) 층 asmdef. Kit game 프로필의 Game 역할을 이 repo 이름으로 둔다 |
 | `GameLogTags` | `com.monet5379.conditional-log`용 태그 카탈로그. 대표 태그: Addressables·Resource(Assets), Json·Scriptable(Data), Scene(Flow) |
 | `GameApp` | DontDestroyOnLoad 엔트리. `RuntimeInitializeOnLoadMethod`로 생성 · `sceneLoaded`에서 공통 씬 흐름 · `GoTo(Title\|Main)` · 전환 finalize 코루틴 호스트 |
-| `GameBoot` | `PathManager.Load()` · `ResourcesManager.PreloadTypeLabels(boot)`. Splash에서 결과를 `IsBootPreloaded` / `IsBootPreloadFailed`와 `BootPreloadError`에 반영. 실패 후 핸들러가 없으면 로그 후 전환을 계속한다 |
+| `GameBoot` | `PathManager.Load()`와 boot 라벨 그룹(`AddressableLabelGroupManager.LoadGroup`). 첫 씬이 `GameSplash`이면 프리로드를 미루고, 그 외 첫 씬은 `LabelLoadMode.Sync`. 로딩 씬은 `LabelLoadMode.Async`로 시작해 `LoadOperation`을 yield한다. 결과는 `IsBootPreloaded` / `IsBootPreloadFailed` |
 | `SceneFlow` | 전환 중 `PreviousSceneName` / `TargetSceneName` 보관 (`SceneTransition`이 설정) |
 | `SceneTransition` | Loading Additive 로드 · 활성 씬 전환 · `ISceneLoader.Load` 위임 |
 | `FadeSceneLoader` | 페이드 인 → 이전 씬 언로드 → 부트 실패 핸들러가 있으면 선택까지 대기 → 로딩 프리로드 대기 → 대상 Additive → 페이드 아웃 → `CoFinalizeSceneTransition` |
-| `GameLoadingPreloadOrchestrator` | `IScenePreload`. 대상 씬 이름별(없으면 fallback) 라벨을 `ResourcesManager.PreloadTypeLabels`로 로드. `IsSettled` 후 로더가 대상 씬을 연다 |
+| `GameLoadingPreloadOrchestrator` | `IScenePreload`. 부트가 안 끝났으면 `GameApp.PreloadBootIfNeeded(Async)` 후 `BootPreloadOperation`을 yield하고 진행률을 슬라이더 0~0.80에 매핑한다. 이어서 `GameLoadingPreloadLabels` 대상 씬 라벨을 `PreloadTypeLabels`로 로드해 0.80~1로 올린다. `IsSettled` 뒤 로더가 대상 씬을 연다 |
 | `IScenePreload` | Loading 씬 `OnEnter`에서 `Run(target)`. 베이스 구현은 위 오케스트레이터. 없으면 프리로드 없이 전환 |
 | `Game*Scene` | 씬에 붙이면 `OnEnter` 훅. 베이스는 비어 있음. 전환은 `GameApp`만 호출 |
 | 공통 씬 4종 | `GameSceneNames` 상수와 Build Settings 등록 씬 이름 일치 |
@@ -85,21 +85,23 @@ Assets/Addressables/
 
 ```text
 1. GameSplash (Build Settings 첫 씬)
-   → GameApp 생성 · GameBoot (PathMeta + boot 라벨 preload) · boot 플래그
+   → GameApp 생성 · PathMeta 로드 · 부트 프리로드는 미룸
    → SceneTransition: GameLoading Additive + FadeSceneLoader
+   → 로딩 씬에서 boot 그룹 Async yield (슬라이더 0~0.80) · 대상 씬 라벨 프리로드
    → GameTitle (Additive, 활성 씬) · Loading 언로드 (finalize)
 2. GameApp.GoTo(GameMain) (타이틀에서 호출)
-   → 동일 additive 전환 경로
+   → 동일 additive 전환 경로. 부트는 이미 끝났으면 생략
    → GameMain
 ```
 
 - `GoTo`는 `SceneTransition.Begin`만 호출한다. Loading Single 로드는 쓰지 않는다.
-- 부트 실패 대기는 `GameApp.SetBootFailureHandler`가 있을 때만 한다. 등록은 `GameLoadingScene.OnEnter` 이전(그 호출 포함)이어야 한다. 대기는 `RetryBootPreload` 성공, `EnterBootFallback`, `SceneTransition.CompleteFailure`, 핸들러 해제 중 하나로 끝난다. 핸들러가 없으면 오류를 남기고 대상 씬으로 진행한다. `EnterBootFallback` 이후 전환은 부트 실패를 다시 기다리지 않는다. 실패 패널·재시도 횟수·종료는 타이틀이 둔다.
-- `GameLoading`은 Additive로 겹친 뒤 `GameLoadingScene.OnEnter`에서 `IScenePreload.Run(target)` (있을 때). `FadeSceneLoader`는 `GameLoadingPreloadOrchestrator.IsSettled` 뒤에 대상 씬을 Additive로 연다.
-- 오케스트레이터 라벨은 `GameLoading` 인스펙터의 대상 씬 항목 또는 fallback 배열. 컴포넌트가 없으면 프리로드 대기를 건너뛴다. 씬 배선은 에디터 작업.
+- 첫 씬이 `GameSplash`가 아니면 `OnSceneLoaded`에서 `PreloadBootIfNeeded(Sync)`로 그 프레임에 부트를 끝낸다.
+- 부트 실패 대기는 `GameApp.SetBootFailureHandler`가 있을 때만 한다. 등록은 `GameLoadingScene.OnEnter` 이전(그 호출 포함)이어야 한다. 대기는 `RetryBootPreload` 성공, `EnterBootFallback`, `SceneTransition.CompleteFailure`, 핸들러 해제 중 하나로 끝난다. 재시도는 boot 그룹을 해제한 뒤 Async로 다시 시작한다. 핸들러가 없으면 오류를 남기고 대상 씬으로 진행한다. `EnterBootFallback` 이후 전환은 부트 실패와 로딩 프리로드 `IsSettled`를 다시 기다리지 않는다. 실패 패널·재시도 횟수·종료는 타이틀이 둔다.
+- `GameLoading`은 Additive로 겹친 뒤 `GameLoadingScene.OnEnter`에서 `IScenePreload.Run(target)` (있을 때). `FadeSceneLoader`는 부트 정착과 `GameLoadingPreloadOrchestrator.IsSettled` 뒤에 대상 씬을 Additive로 연다. 오케스트레이터가 없으면 로더가 Async 부트를 직접 시작한다.
+- 오케스트레이터 라벨은 `GameLoadingPreloadLabels.Resolve(target)` 코드 정본(타이틀 fork에서 편집). 컴포넌트가 없으면 프리로드 대기를 건너뛴다. `GameLoading` 씬에는 오케스트레이터 컴포넌트만 두고 라벨은 인스펙터에 넣지 않는다.
 - `sceneLoaded`(Loading)는 `HandleLoading`에서 대상 씬을 다시 열지 않는다 (Single 로드 제거).
 - `GameLoading.unity`에 `FadeSceneLoader` + 전체 화면 `UICanvasGroupFader` 배선은 에디터 작업 ([`docs/studio/README.md`](../README.md)).
-- Addressables **씬** API는 쓰지 않는다. boot는 `AddressableLabels.Boot`. 전환 중 추가 라벨은 `GameLoadingPreloadOrchestrator`가 `ResourcesManager.PreloadTypeLabels`로 로드한다.
+- Addressables **씬** API는 쓰지 않는다. boot는 `AddressableLabels.Boot` 그룹(`GameBoot.BootGroupId`). 전환 중 추가 라벨은 `GameLoadingPreloadOrchestrator`가 `ResourcesManager.PreloadTypeLabels`로 로드한다.
 - 씬 YAML에 `Game*Scene` 컴포넌트를 붙이지 않아도 Splash→Title 자동 전환은 동작한다. 훅만 선택 사항이다.
 
 ### Build Settings (현재)
