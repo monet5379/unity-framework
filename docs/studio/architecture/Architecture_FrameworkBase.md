@@ -97,7 +97,7 @@ Assets/Addressables/
 | `GameLoadingPreloadOrchestrator` | `IScenePreload`. 부트가 안 끝났으면 `GameApp.PreloadBootIfNeeded(Async)` 후 `BootPreloadOperation`을 yield하고 진행률을 슬라이더 0~0.80에 매핑한다. 이어서 `GameLoadingPreloadLabels` 대상 씬 라벨을 `PreloadTypeLabels`로 로드해 0.80~1로 올린다. `IsSettled` 뒤 로더가 대상 씬을 연다 |
 | `IScenePreload` | Loading 씬 `OnEnter`에서 `Run(target)`. 베이스 구현은 위 오케스트레이터. 없으면 프리로드 없이 전환 |
 | `Game*Scene` | 씬에 붙이면 `OnEnter` 훅. 베이스는 비어 있음. 전환은 `GameApp`만 호출 |
-| `GamePrefs` | 언어·오디오·비디오(해상도·전체화면 등) 기기 로컬 설정. `GamePrefTypes` 이름으로 `PlayerPrefs`에 바로 Set/Get. 디스크 기록은 `Flush` → `PlayerPrefs.Save`. 포커스 상실·`GameApp` 일시정지·종료에 호출. 세이브 레이아웃과 분리 |
+| `GamePrefs` | 언어·오디오·비디오(해상도·전체화면 등) 기기 로컬 설정. **`GamePrefTypes` enum만** Set/Get·Delete. PlayerPrefs 키 = 접두어 + `type.ToString()`. 디스크 기록은 `Flush` → `PlayerPrefs.Save`. 포커스 상실·`GameApp` 일시정지·종료에 호출. 세이브 레이아웃과 분리 |
 | `GameSetting` | `GameApp.Awake`에서 `Initialize()` 한 번. `GameAudio` · `GameLanguage` · `GameVideo`만 `Load()`. 부트·JSON과 무관. 타이틀 플레이 옵션·치트 키는 베이스에 없음 |
 | `ScriptableDataManager` | 런타임 `SoundAsset` 등록·조회. 사운드 키는 `SoundNames` enum |
 | `AudioManager` | BGM·앰비언스·SFX 재생. `ScriptableDataManager`·`GameSetting.Audio`와 연동 |
@@ -157,7 +157,7 @@ Assets/Addressables/
 - **JSON 시트:** Addressables `JSON` 라벨 프리로드가 끝난 뒤(`GameBoot.Apply`)에만 `GameJsonData.Load`를 호출한다. 행 타입(`StringData` 등)은 `[Preserve]`로 stripping을 막는다. 시트 본문 읽기는 **`ResourcesManager.LoadResourceByName` sync hit-only** — 부트 전·Addressables miss에서 조회하지 않는다.
 - **Utility vs Data 경로:** `Scripts/Data/`는 Scriptable·사운드 SO·`ScriptableDataManager`와 **`Data/Json/`**(FixedData 연동) 도메인이다. enum·문자열·비트 변환은 **`Utility/Convert/`**(`DataConverter`, `BitConvert`)에 둔다. **`Utility/Data/`는 쓰지 않는다** (과거 `DataValidator` 등 JSON 행 검증은 베이스에서 제거·`CollectionEx`로 대체).
 - **Utility 범위:** 베이스 `Utility/`는 장르 중립 extension·컬렉션·패턴만. 타이틀 전용 규칙(`StatEx`, `Gacha`, 도메인 `*Ex` 등)은 fork repo에 둔다.
-- **기기 로컬 설정:** 베이스 `GamePrefTypes`는 **언어·오디오·비디오**만 다룬다. 플레이 옵션·치트·개발자 전용 PlayerPrefs 키는 타이틀 fork에서 추가한다. 읽기/쓰기는 `GameSetting` 모델과 `GamePrefs`만 쓰고, `com.monet5379.save-layout`에 설정 슬롯을 두지 않는다. 키는 enum 이름이다. 값은 Set 직후 메모리에 있고, `Flush`가 디스크에 쓴다. 모바일·콘솔 일시정지와 PC 포커스 상실·종료가 그 기록 시점이다. 에디터와 Development 빌드 접두어는 `DEV_MONET5379_`, 그 외는 `MONET5379_`이다.
+- **기기 로컬 설정:** 베이스 `GamePrefTypes`는 **언어·오디오·비디오**만 다룬다. 플레이 옵션·치트·동적 `string` 키는 타이틀 fork에서 enum 확장 또는 fork 전용 `GamePrefs`로 추가한다. 베이스 `GamePrefs`는 **`GamePrefTypes`만** 노출한다. 읽기/쓰기는 `GameSetting` 모델과 `GamePrefs`만 쓰고, `com.monet5379.save-layout`에 설정 슬롯을 두지 않는다. PlayerPrefs 키 = `GameDefine.IS_EDITOR_OR_DEVELOPMENT_BUILD`이면 `DEV_MONET5379_`, 아니면 `MONET5379_`, 뒤에 enum 멤버 이름(`ToString()`). 값은 Set 직후 메모리에 있고, `Flush`가 디스크에 쓴다. 모바일·콘솔 일시정지와 PC 포커스 상실·종료가 그 기록 시점이다.
 
 ## 변경 가이드 (Change Guidelines)
 
