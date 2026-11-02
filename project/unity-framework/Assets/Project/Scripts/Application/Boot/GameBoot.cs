@@ -96,6 +96,8 @@ namespace Monet5379
                 return;
             }
 
+            ScriptableDataManager.Instance.RegisterLocalizedTextAssetsFromLayout();
+
             GameApp.SetBootPreloadResult(true, null);
         }
 

@@ -6,6 +6,7 @@
         "FixedData.Runtime",
         "ConditionalLog.Runtime",
         "Unity.TextMeshPro",
+        "TmpFontPipeline.Runtime",
         "LeanPool"
     ],
     "includePlatforms": [],

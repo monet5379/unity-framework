@@ -15,5 +15,33 @@ namespace Monet5379
             public const string TraditionalChinese = "Font_TraditionalChinese";
             public const string Japanese = "Font_Japanese";
         }
+
+        public static string GetFontLabel(string languageNameToken)
+        {
+            if (string.IsNullOrEmpty(languageNameToken) || languageNameToken == "None")
+            {
+                return null;
+            }
+
+            switch (languageNameToken)
+            {
+                case "English":
+                case "French":
+                case "German":
+                case "Italian":
+                case "Spanish":
+                    return Font.European;
+                case "Korean":
+                    return Font.Korean;
+                case "SimplifiedChinese":
+                    return Font.SimplifiedChinese;
+                case "TraditionalChinese":
+                    return Font.TraditionalChinese;
+                case "Japanese":
+                    return Font.Japanese;
+                default:
+                    return null;
+            }
+        }
     }
 }

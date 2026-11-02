@@ -31,6 +31,11 @@ namespace Monet5379
             return true;
         }
 
+        public static string FindStringClone(string key, LanguageNames language)
+        {
+            return TryGetString(key, language, out string text) ? text : string.Empty;
+        }
+
         private static void EnsureRegistered()
         {
             if (_registered)

@@ -21,6 +21,6 @@ namespace Monet5379
         public static readonly LogTag Setting = new LogTag("Setting", "Setting");
         public static readonly LogTag Video = new LogTag("Video", "Setting");
         public static readonly LogTag Audio = new LogTag("Audio", "Setting");
-        public static readonly LogTag Langauge = new LogTag("Langauge", "Setting");
+        public static readonly LogTag Language = new LogTag("Language", "Setting");
     }
 }

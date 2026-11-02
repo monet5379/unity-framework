@@ -10,6 +10,8 @@ namespace Monet5379
 
         protected bool IsDestroyed => _isDestroyed;
 
+        public bool IsStarted { get; private set; }
+
         public virtual bool ActiveInHierarchy
         {
             get
@@ -22,8 +24,12 @@ namespace Monet5379
                 return gameObject.activeInHierarchy;
             }
         }
-
+        
         public virtual void AutoGetComponents()
+        {
+        }
+
+        public virtual void AutoSetting()
         {
         }
 
@@ -37,13 +43,46 @@ namespace Monet5379
         }
 #endif
 
+        private void Start()
+        {
+            IsStarted = true;
+            OnStart();
+        }
+
+        private void OnEnable()
+        {
+            OnEnabled();
+        }
+
         private void OnDisable()
         {
             OnDisabled();
             StopAllCoroutines();
         }
 
+        protected virtual void OnStart()
+        {
+            RegisterGlobalEvent();
+        }
+
+        protected virtual void OnEnabled()
+        {
+            if (IsStarted)
+            {
+                RegisterGlobalEvent();
+            }
+        }
+
         protected virtual void OnDisabled()
+        {
+            UnregisterGlobalEvent();
+        }
+
+        protected virtual void RegisterGlobalEvent()
+        {
+        }
+
+        protected virtual void UnregisterGlobalEvent()
         {
         }
 

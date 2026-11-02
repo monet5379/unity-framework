@@ -33,7 +33,8 @@ Packages/manifest.json          ← Core·Unity 패키지 pin (버전 정본)
         │
         ▼
 Monet5379.Framework (asmdef)    ← rootNamespace: Monet5379
-        │ references: AddressableLayout.Runtime · FixedData.Runtime · ConditionalLog.Runtime · DOTween.dll (precompiled)
+        │ references: AddressableLayout.Runtime · FixedData.Runtime · ConditionalLog.Runtime
+        │             · Unity.TextMeshPro · TmpFontPipeline.Runtime · LeanPool · DOTween.dll (precompiled)
         ├── Application/
         │       App/              GameApp (+ Boot · SceneTransition partial)
         │       Boot/             GameBoot
@@ -43,8 +44,9 @@ Monet5379.Framework (asmdef)    ← rootNamespace: Monet5379
         ├── Scene/
         │       ISceneLoader · FadeSceneLoader · GameLoadingPreloadOrchestrator
         │       GameSplashScene · GameLoadingScene · GameTitleScene · GameMainScene
-        ├── UI/Canvas/
-        │       UICanvasGroupFader
+        ├── UI/
+        │       Canvas/              UICanvasGroupFader
+        │       Localized/             UILocalizedText · Binding/* · Style/*
         ├── Audio/
         │       AudioManager · AudioObject · AudioCrossFader
         │       Enums/              AudioTypes · AudioMixerParameters
@@ -60,7 +62,7 @@ Monet5379.Framework (asmdef)    ← rootNamespace: Monet5379
         ├── Global/
         │       GlobalEventSystem · GlobalEventType
         ├── Resource/
-        │       AddressableLabels · GamePrefabSpawn
+        │       AddressableLabels · FontLanguageLabelLoader · GamePrefabSpawn
         ├── Utility/
         │       Behaviour/          XBehaviour
         │       Collections/        Deck · ArrayBuilder · ListMultiMap · SetMultiMap · Order
@@ -87,10 +89,14 @@ Assets/Addressables/
 | 식별자 | 역할 |
 |--------|------|
 | `Monet5379.Framework` | Game(Runtime) 층 asmdef. Kit game 프로필의 Game 역할을 이 repo 이름으로 둔다 |
-| `GameLogTags` | `com.monet5379.conditional-log`용 태그 카탈로그. 대표 태그: Addressables·Resource(Assets), Json·Scriptable(Data), Scene(Flow) |
+| `GameLogTags` | `com.monet5379.conditional-log`용 태그 카탈로그. 대표 태그: Addressables·Resource·Font(Assets), Json·Scriptable(Data), Scene(Flow) |
 | `GameApp` | DontDestroyOnLoad 엔트리. `RuntimeInitializeOnLoadMethod`로 생성 · `Awake`에서 `GameSetting.Initialize` 한 번 · `sceneLoaded`에서 공통 씬 흐름 · `GoTo(Title\|Main)` · 전환 finalize 코루틴 호스트 |
-| `GameBoot` | `PathManager.Load()`와 `BootLabels`를 `BootGroupId`로 `AddressableLabelGroupManager.LoadGroup`. 라벨은 `JSON` · `Scriptable` · `Font_Common`. 첫 씬이 `GameSplash`이면 프리로드를 미루고, 그 외 첫 씬은 `LabelLoadMode.Sync`. 로딩 씬은 `LabelLoadMode.Async`로 시작해 `LoadOperation`을 yield한다. `Apply` 성공 시 `GameJsonData.Load()` — 실패면 `SetBootPreloadResult(false)`로 부트 실패. 결과는 `IsBootPreloaded` / `IsBootPreloadFailed` |
-| `GameJsonData` | `com.monet5379.fixed-data`의 `JsonDataManager`로 `StringUI` · `StringDialogue` 시트를 등록·로드한다. `TryGetString(key, language)`로 UI·대사 문자열을 조회한다. 시트 본문은 `AddressableJsonSheetSource`가 `ResourcesManager.LoadResourceByName<TextAsset>`(sync hit-only)로 읽는다 |
+| `GameBoot` | `PathManager.Load()`와 `BootLabels`를 `BootGroupId`로 `AddressableLabelGroupManager.LoadGroup`. 라벨은 `JSON` · `Scriptable` · `Font_Common`. 첫 씬이 `GameSplash`이면 프리로드를 미루고, 그 외 첫 씬은 `LabelLoadMode.Sync`. 로딩 씬은 `LabelLoadMode.Async`로 시작해 `LoadOperation`을 yield한다. `Apply` 성공 시 `GameJsonData.Load()` → `ScriptableDataManager.RegisterLocalizedTextAssetsFromLayout()` — 실패면 `SetBootPreloadResult(false)`로 부트 실패. 결과는 `IsBootPreloaded` / `IsBootPreloadFailed` |
+| `GameJsonData` | `com.monet5379.fixed-data`의 `JsonDataManager`로 `StringUI` · `StringDialogue` 시트를 등록·로드한다. `TryGetString` · `FindStringClone`으로 UI·대사 문자열을 조회한다. 시트 본문은 `AddressableJsonSheetSource`가 `ResourcesManager.LoadResourceByName<TextAsset>`(sync hit-only)로 읽는다 |
+| `AddressableLabels` | 부트·데이터 라벨 상수(`JSON`, `Scriptable`, `Font_Common` 등). `Font.*`는 지역별 폰트 묶음. `GetFontLabel(languageNameToken)`으로 `LanguageNames` 문자열 토큰 → Addressables 라벨 |
+| `FontLanguageLabelLoader` | 게임·커스텀 언어용 폰트 라벨의 sync/async 적재·해제. `CoAlignGameLanguage` 등으로 언어 전환 시 라벨 ref를 정렬한다. `LocalizedTextFontBinding`의 커스텀 언어는 `OnEnabled`/`OnDisabled`에서 acquire·release |
+| `UILocalizedText` | TMP UI 한 컴포넌트. Content·Font·Typography·Layout binding으로 StringKey·`FontRoleCatalog`·스타일 SO·preferred size를 갱신한다. `XBehaviour`로 `GAME_LANGUAGE_CHANGED` 구독(`_isBlockRefreshOnGlobalEvent`로 차단 가능). 런타임 텍스트·스프라이트 접두는 Content binding |
+| `LocalizedTextStyleTable` | (선택) PathMeta `LocalizedTextStyleTable` 키로 부트 후 로드. `LocalizedTextTypographyBinding`의 `LocalizedTextUsage` → 크기·Bold/Italic |
 | `SceneFlow` | 전환 중 `PreviousSceneName` / `TargetSceneName` 보관 (`SceneTransition`이 설정) |
 | `SceneTransition` | Loading Additive 로드 · 활성 씬 전환 · `ISceneLoader.Load` 위임 |
 | `FadeSceneLoader` | 페이드 인 → 이전 씬 언로드 → 부트 실패 핸들러가 있으면 선택까지 대기 → 로딩 프리로드 대기 → 대상 Additive → 페이드 아웃 → `CoFinalizeSceneTransition` |
@@ -99,13 +105,13 @@ Assets/Addressables/
 | `Game*Scene` | 씬에 붙이면 `OnEnter` 훅. 베이스는 비어 있음. 전환은 `GameApp`만 호출 |
 | `GamePrefs` | 언어·오디오·비디오(해상도·전체화면 등) 기기 로컬 설정. **`GamePrefTypes` enum만** Set/Get·Delete. PlayerPrefs 키 = 접두어 + `type.ToString()`. 디스크 기록은 `Flush` → `PlayerPrefs.Save`. 포커스 상실·`GameApp` 일시정지·종료에 호출. 세이브 레이아웃과 분리 |
 | `GameSetting` | `GameApp.Awake`에서 `Initialize()` 한 번. `GameAudio` · `GameLanguage` · `GameVideo`만 `Load()`. 부트·JSON과 무관. 타이틀 플레이 옵션·치트 키는 베이스에 없음 |
-| `ScriptableDataManager` | 런타임 `SoundAsset` 등록·조회. 사운드 키는 `SoundNames` enum |
+| `ScriptableDataManager` | 런타임 `SoundAsset` 등록·조회(`SoundNames`). `FontRoleCatalog` · `LocalizedTextStyleTable` 등록. `RegisterLocalizedTextAssetsFromLayout()`은 PathMeta 키 `FontRoleCatalog` · (있을 때) `LocalizedTextStyleTable`을 `ResourcesManager.LoadResource`로 적재 |
 | `AudioManager` | BGM·앰비언스·SFX 재생. `ScriptableDataManager`·`GameSetting.Audio`와 연동 |
 | `GlobalEventSystem` | 전역 이벤트 디스패치 (`GlobalEventType`) |
 | `CollectionEx` | `Extension/CollectionEx.cs`. `T[]`·`List<>`(인덱스 포함)·`SoundAsset`용 `IsValid` extension. `AudioManager`·`Deck` 등 |
 | `DataConverter` · `BitConvert` | `Utility/Convert/`. enum·문자열·비트 변환. **`Scripts/Data/`(SO·매니저)와 경로·역할 구분** |
 | `Deck<T>` · `ArrayBuilder<T>` | 컬렉션 유틸. 베이스에서는 오디오 SFX 풀(`AudioManager`) 등 장르 중립 용도 |
-| `XBehaviour` | `MonoBehaviour` 베이스. 파괴·계층 활성·UnityEvent 정리 |
+| `XBehaviour` | `MonoBehaviour` 베이스. `OnStart`·활성화(`IsStarted` 이후)에 `RegisterGlobalEvent`, 비활성·파괴 시 `UnregisterGlobalEvent`. `StartXCoroutine`은 hierarchy 비활성이면 null |
 | `InfiniteLoopDetector` | 에디터 `#if UNITY_EDITOR` 루프 감지. Runtime asmdef에 두어 `ComponentEx` 등에서 참조 |
 | 공통 씬 4종 | `GameSceneNames` 상수와 Build Settings 등록 씬 이름 일치 |
 
@@ -121,7 +127,7 @@ Assets/Addressables/
 1. GameSplash (Build Settings 첫 씬)
    → GameApp 생성 · GameSetting.Initialize · PathMeta 로드 · 부트 프리로드는 미룸
    → SceneTransition: GameLoading Additive + FadeSceneLoader
-   → 로딩 씬에서 boot 그룹 Async yield (슬라이더 0~0.80) · `Apply`에서 `GameJsonData.Load` · 대상 씬 라벨 프리로드
+   → 로딩 씬에서 boot 그룹 Async yield (슬라이더 0~0.80) · `Apply`에서 `GameJsonData.Load` · `RegisterLocalizedTextAssetsFromLayout` · 대상 씬 라벨 프리로드
    → GameTitle (Additive, 활성 씬) · Loading 언로드 (finalize)
 2. GameApp.GoTo(GameMain) (타이틀에서 호출)
    → 동일 additive 전환 경로. 부트는 이미 끝났으면 생략
@@ -155,6 +161,8 @@ Assets/Addressables/
 - **부트 실패:** 베이스는 상태와 `SetBootFailureHandler` · `RetryBootPreload` · `EnterBootFallback`만 제공한다. 핸들러 없이 `IsBootFallback`을 기다리지 않는다. 제한 모드의 플레이 가능 범위는 타이틀이 정한다.
 - **네임스페이스:** `Monet5379.Framework` asmdef의 `rootNamespace`와 동일하게 런타임 타입은 **`Monet5379` 하나**만 쓴다. 하위 네임스페이스(`Monet5379.Setting` 등)는 두지 않는다. 폴더(`Setting/` · `Data/` 등)는 배치·탐색용이다.
 - **JSON 시트:** Addressables `JSON` 라벨 프리로드가 끝난 뒤(`GameBoot.Apply`)에만 `GameJsonData.Load`를 호출한다. 행 타입(`StringData` 등)은 `[Preserve]`로 stripping을 막는다. 시트 본문 읽기는 **`ResourcesManager.LoadResourceByName` sync hit-only** — 부트 전·Addressables miss에서 조회하지 않는다.
+- **로컬 UI 문자열·폰트:** 부트 resident는 `Font_Common`만(`BootLabels`). 지역별 `Font_*` 라벨은 `AddressableLabels.GetFontLabel` · `FontLanguageLabelLoader`로 on-demand 적재한다. `FontRoleCatalog`는 Scriptable 부트 적재 뒤 PathMeta로 sync 로드한다. `GameLanguage.SetLanguage`는 `GAME_LANGUAGE_CHANGED`만 보낸다 — 전역 폰트 라벨 정렬은 타이틀·로더 호출(`CoAlignGameLanguage` 등)이 담당한다. `UILocalizedText`는 표시 언어(`GameSetting.Language`) 기준으로 catalog·JSON을 다시 적용한다.
+- **TMP extension:** 범용 TMP helper는 `Utility/Extension/UITextEx.cs` (`SetText`, `FadeOut` 등). 프리팹·로컬라이즈는 `UILocalizedText`를 우선한다.
 - **Utility vs Data 경로:** `Scripts/Data/`는 Scriptable·사운드 SO·`ScriptableDataManager`와 **`Data/Json/`**(FixedData 연동) 도메인이다. enum·문자열·비트 변환은 **`Utility/Convert/`**(`DataConverter`, `BitConvert`)에 둔다. **`Utility/Data/`는 쓰지 않는다** (과거 `DataValidator` 등 JSON 행 검증은 베이스에서 제거·`CollectionEx`로 대체).
 - **Utility 범위:** 베이스 `Utility/`는 장르 중립 extension·컬렉션·패턴만. 타이틀 전용 규칙(`StatEx`, `Gacha`, 도메인 `*Ex` 등)은 fork repo에 둔다.
 - **기기 로컬 설정:** 베이스 `GamePrefTypes`는 **언어·오디오·비디오**만 다룬다. 플레이 옵션·치트·동적 `string` 키는 타이틀 fork에서 enum 확장 또는 fork 전용 `GamePrefs`로 추가한다. 베이스 `GamePrefs`는 **`GamePrefTypes`만** 노출한다. 읽기/쓰기는 `GameSetting` 모델과 `GamePrefs`만 쓰고, `com.monet5379.save-layout`에 설정 슬롯을 두지 않는다. PlayerPrefs 키 = `GameDefine.IS_EDITOR_OR_DEVELOPMENT_BUILD`이면 `DEV_MONET5379_`, 아니면 `MONET5379_`, 뒤에 enum 멤버 이름(`ToString()`). 값은 Set 직후 메모리에 있고, `Flush`가 디스크에 쓴다. 모바일·콘솔 일시정지와 PC 포커스 상실·종료가 그 기록 시점이다.
@@ -172,6 +180,8 @@ Assets/Addressables/
 | 기기 로컬 설정 키 | `Prefs/GamePrefTypes.cs`(언어·오디오·비디오만) · 읽기/쓰기는 `Setting/` · 디스크는 `GamePrefs.Flush` |
 | Addressables 데이터 | 3층 경로(AssetsLayout) · Addressables 그룹 설정(`AddressableAssetsData/` — GUID 수동 편집 금지) |
 | JSON 스트링 시트 | `Data/Json/` · manifest `com.monet5379.fixed-data` pin · `StringUI` / `StringDialogue` PathMeta · 부트 `JSON` 라벨 |
+| 로컬 UI TMP | `UI/Localized/` · `UILocalizedText` · manifest `com.monet5379.tmp-font-pipeline` pin · PathMeta `FontRoleCatalog` · (선택) `LocalizedTextStyleTable` |
+| 언어별 폰트 Addressables | `Resource/AddressableLabels.cs` · `FontLanguageLabelLoader` · Addressables `Font_*` 라벨 그룹 · 부트 `Font_Common` |
 | Editor 툴 | `Assets/Project/Editor/Scripts/` · `Monet5379.Framework.Editor.asmdef` (Runtime references 금지) |
 | Utility 배치 | SO·매니저는 `Data/` · 변환은 `Utility/Convert/` · `IsValid` extension은 `Utility/Extension/CollectionEx.cs` · PascalCase 하위 폴더(`Collections/`, `Convert/`) |
 
