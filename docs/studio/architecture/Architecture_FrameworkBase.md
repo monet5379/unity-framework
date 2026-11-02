@@ -33,7 +33,7 @@ Packages/manifest.json          ← Core·Unity 패키지 pin (버전 정본)
         │
         ▼
 Monet5379.Framework (asmdef)    ← rootNamespace: Monet5379
-        │ references: AddressableLayout.Runtime · ConditionalLog.Runtime · DOTween.Modules
+        │ references: AddressableLayout.Runtime · FixedData.Runtime · ConditionalLog.Runtime · DOTween.dll (precompiled)
         ├── Application/
         │       App/              GameApp (+ Boot · SceneTransition partial)
         │       Boot/             GameBoot
@@ -50,6 +50,7 @@ Monet5379.Framework (asmdef)    ← rootNamespace: Monet5379
         │       Enums/              AudioTypes · AudioMixerParameters
         ├── Data/
         │       ScriptableDataManager
+        │       Json/               StringData · AddressableJsonSheetSource · GameJsonData
         │       Sound/              SoundAsset · SoundNames
         ├── Setting/
         │       GameSetting · GameDefine
@@ -88,7 +89,8 @@ Assets/Addressables/
 | `Monet5379.Framework` | Game(Runtime) 층 asmdef. Kit game 프로필의 Game 역할을 이 repo 이름으로 둔다 |
 | `GameLogTags` | `com.monet5379.conditional-log`용 태그 카탈로그. 대표 태그: Addressables·Resource(Assets), Json·Scriptable(Data), Scene(Flow) |
 | `GameApp` | DontDestroyOnLoad 엔트리. `RuntimeInitializeOnLoadMethod`로 생성 · `sceneLoaded`에서 공통 씬 흐름 · `GoTo(Title\|Main)` · 전환 finalize 코루틴 호스트 |
-| `GameBoot` | `PathManager.Load()`와 `BootLabels`를 `BootGroupId`로 `AddressableLabelGroupManager.LoadGroup`. 라벨은 `JSON` · `Scriptable` · `Font_Common`. 첫 씬이 `GameSplash`이면 프리로드를 미루고, 그 외 첫 씬은 `LabelLoadMode.Sync`. 로딩 씬은 `LabelLoadMode.Async`로 시작해 `LoadOperation`을 yield한다. 결과는 `IsBootPreloaded` / `IsBootPreloadFailed` |
+| `GameBoot` | `PathManager.Load()`와 `BootLabels`를 `BootGroupId`로 `AddressableLabelGroupManager.LoadGroup`. 라벨은 `JSON` · `Scriptable` · `Font_Common`. 첫 씬이 `GameSplash`이면 프리로드를 미루고, 그 외 첫 씬은 `LabelLoadMode.Sync`. 로딩 씬은 `LabelLoadMode.Async`로 시작해 `LoadOperation`을 yield한다. `Apply` 성공 시 `GameJsonData.Load()` — 실패면 `SetBootPreloadResult(false)`로 부트 실패. 결과는 `IsBootPreloaded` / `IsBootPreloadFailed` |
+| `GameJsonData` | `com.monet5379.fixed-data`의 `JsonDataManager`로 `StringUI` · `StringDialogue` 시트를 등록·로드한다. `TryGetString(key, language)`로 UI·대사 문자열을 조회한다. 시트 본문은 `AddressableJsonSheetSource`가 `ResourcesManager.LoadResourceByName<TextAsset>`(sync hit-only)로 읽는다 |
 | `SceneFlow` | 전환 중 `PreviousSceneName` / `TargetSceneName` 보관 (`SceneTransition`이 설정) |
 | `SceneTransition` | Loading Additive 로드 · 활성 씬 전환 · `ISceneLoader.Load` 위임 |
 | `FadeSceneLoader` | 페이드 인 → 이전 씬 언로드 → 부트 실패 핸들러가 있으면 선택까지 대기 → 로딩 프리로드 대기 → 대상 Additive → 페이드 아웃 → `CoFinalizeSceneTransition` |
@@ -107,7 +109,7 @@ Assets/Addressables/
 | `InfiniteLoopDetector` | 에디터 `#if UNITY_EDITOR` 루프 감지. Runtime asmdef에 두어 `ComponentEx` 등에서 참조 |
 | 공통 씬 4종 | `GameSceneNames` 상수와 Build Settings 등록 씬 이름 일치 |
 
-공유 Core 패키지 id( pin은 manifest만 본다): `com.monet5379.addressable-layout`, `com.monet5379.conditional-log`, `com.monet5379.save-layout`, `com.monet5379.tmp-font-pipeline`.
+공유 Core 패키지 id( pin은 manifest만 본다): `com.monet5379.addressable-layout`, `com.monet5379.conditional-log`, `com.monet5379.fixed-data`, `com.monet5379.save-layout`, `com.monet5379.tmp-font-pipeline`.
 
 ## 흐름 (Flow)
 
@@ -119,7 +121,7 @@ Assets/Addressables/
 1. GameSplash (Build Settings 첫 씬)
    → GameApp 생성 · PathMeta 로드 · 부트 프리로드는 미룸
    → SceneTransition: GameLoading Additive + FadeSceneLoader
-   → 로딩 씬에서 boot 그룹 Async yield (슬라이더 0~0.80) · 대상 씬 라벨 프리로드
+   → 로딩 씬에서 boot 그룹 Async yield (슬라이더 0~0.80) · `Apply`에서 `GameJsonData.Load` · 대상 씬 라벨 프리로드
    → GameTitle (Additive, 활성 씬) · Loading 언로드 (finalize)
 2. GameApp.GoTo(GameMain) (타이틀에서 호출)
    → 동일 additive 전환 경로. 부트는 이미 끝났으면 생략
@@ -152,7 +154,8 @@ Assets/Addressables/
 - **문서 vs manifest:** 패키지 **버전 숫자**는 README·Architecture에 복사하지 않고 `Packages/manifest.json`만 본다.
 - **부트 실패:** 베이스는 상태와 `SetBootFailureHandler` · `RetryBootPreload` · `EnterBootFallback`만 제공한다. 핸들러 없이 `IsBootFallback`을 기다리지 않는다. 제한 모드의 플레이 가능 범위는 타이틀이 정한다.
 - **네임스페이스:** `Monet5379.Framework` asmdef의 `rootNamespace`와 동일하게 런타임 타입은 **`Monet5379` 하나**만 쓴다. 하위 네임스페이스(`Monet5379.Setting` 등)는 두지 않는다. 폴더(`Setting/` · `Data/` 등)는 배치·탐색용이다.
-- **Utility vs Data 경로:** `Scripts/Data/`는 Scriptable·사운드 SO·`ScriptableDataManager` 도메인이다. enum·문자열·비트 변환은 **`Utility/Convert/`**(`DataConverter`, `BitConvert`)에 둔다. **`Utility/Data/`는 쓰지 않는다** (과거 `DataValidator` 등 JSON 행 검증은 베이스에서 제거·`CollectionEx`로 대체).
+- **JSON 시트:** Addressables `JSON` 라벨 프리로드가 끝난 뒤(`GameBoot.Apply`)에만 `GameJsonData.Load`를 호출한다. 행 타입(`StringData` 등)은 `[Preserve]`로 stripping을 막는다. 시트 본문 읽기는 **`ResourcesManager.LoadResourceByName` sync hit-only** — 부트 전·Addressables miss에서 조회하지 않는다.
+- **Utility vs Data 경로:** `Scripts/Data/`는 Scriptable·사운드 SO·`ScriptableDataManager`와 **`Data/Json/`**(FixedData 연동) 도메인이다. enum·문자열·비트 변환은 **`Utility/Convert/`**(`DataConverter`, `BitConvert`)에 둔다. **`Utility/Data/`는 쓰지 않는다** (과거 `DataValidator` 등 JSON 행 검증은 베이스에서 제거·`CollectionEx`로 대체).
 - **Utility 범위:** 베이스 `Utility/`는 장르 중립 extension·컬렉션·패턴만. 타이틀 전용 규칙(`StatEx`, `Gacha`, 도메인 `*Ex` 등)은 fork repo에 둔다.
 - **기기 로컬 설정:** 베이스 `GamePrefTypes`는 **언어·오디오·비디오**만 다룬다. 플레이 옵션·치트·개발자 전용 PlayerPrefs 키는 타이틀 fork에서 추가한다. 읽기/쓰기는 `GameSetting` 모델과 `GamePrefs`만 쓰고, `com.monet5379.save-layout`에 설정 슬롯을 두지 않는다. 키는 enum 이름이다. 값은 Set 직후 메모리에 있고, `Flush`가 디스크에 쓴다. 모바일·콘솔 일시정지와 PC 포커스 상실·종료가 그 기록 시점이다. 에디터와 Development 빌드 접두어는 `DEV_MONET5379_`, 그 외는 `MONET5379_`이다.
 
@@ -168,6 +171,7 @@ Assets/Addressables/
 | 공통 씬·부트 흐름 | `Application/App/` · `Application/Boot/` · `Application/SceneTransition/` · `FadeSceneLoader` · `Scene/` · `Architecture_FrameworkBase` 흐름 절 |
 | 기기 로컬 설정 키 | `Prefs/GamePrefTypes.cs`(언어·오디오·비디오만) · 읽기/쓰기는 `Setting/` · 디스크는 `GamePrefs.Flush` |
 | Addressables 데이터 | 3층 경로(AssetsLayout) · Addressables 그룹 설정(`AddressableAssetsData/` — GUID 수동 편집 금지) |
+| JSON 스트링 시트 | `Data/Json/` · manifest `com.monet5379.fixed-data` pin · `StringUI` / `StringDialogue` PathMeta · 부트 `JSON` 라벨 |
 | Editor 툴 | `Assets/Project/Editor/Scripts/` · `Monet5379.Framework.Editor.asmdef` (Runtime references 금지) |
 | Utility 배치 | SO·매니저는 `Data/` · 변환은 `Utility/Convert/` · `IsValid` extension은 `Utility/Extension/CollectionEx.cs` · PascalCase 하위 폴더(`Collections/`, `Convert/`) |
 

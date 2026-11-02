@@ -16,6 +16,15 @@
       "dependencies": {},
       "hash": "3f1d6fdbfa60fc2678d97bbbb8147eccbbcb1be5"
     },
+    "com.monet5379.fixed-data": {
+      "version": "https://github.com/monet5379/unity-fixed-data.git?path=/project/unity-fixed-data/Packages/com.monet5379.fixed-data#v0.1.0",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.unity.nuget.newtonsoft-json": "3.2.1"
+      },
+      "hash": "0414e5fef14765e42d1a21a84591947304efba7e"
+    },
     "com.monet5379.save-layout": {
       "version": "https://github.com/monet5379/unity-save-layout.git?path=/Packages/com.monet5379.save-layout#v0.1.0",
       "depth": 0,

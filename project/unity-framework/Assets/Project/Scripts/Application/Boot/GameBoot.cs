@@ -88,6 +88,14 @@ namespace Monet5379
                 "[PreloadBoot] 부트 그룹 적재 완료. labels={0} totalAssets={1}",
                 operation.Labels.Count,
                 operation.TotalAssetCount);
+
+            if (!GameJsonData.Load())
+            {
+                GameLog.Error("[PreloadBoot] JSON 데이터 로드 실패");
+                GameApp.SetBootPreloadResult(false, "json data load failed");
+                return;
+            }
+
             GameApp.SetBootPreloadResult(true, null);
         }
 

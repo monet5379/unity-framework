@@ -35,17 +35,26 @@ namespace Monet5379
         {
             get
             {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-                return "DEV_MONET5379_";
-#else
-                return "MONET5379_";
-#endif
+                if (GameDefine.IS_DEVELOPMENT_BUILD)
+                {
+                    return "DEV_MONET5379_";
+                }
+                else
+                {
+                    return "MONET5379_";
+                }
             }
         }
 
-        private static string KeyOf(GamePrefTypes type) => GAME_NAME + type.ToString();
+        private static string KeyOf(GamePrefTypes type)
+        {
+            return GAME_NAME + type.ToString();
+        }
 
-        private static string KeyOf(string name) => GAME_NAME + name.ToUpperString();
+        private static string KeyOf(string name)
+        {
+            return GAME_NAME + name.ToUpperString();
+        }
 
         public static void Flush()
         {
@@ -58,9 +67,15 @@ namespace Monet5379
             _isDirty = false;
         }
 
-        public static bool HasKey(string type) => PlayerPrefs.HasKey(KeyOf(type));
+        public static bool HasKey(string type)
+        {
+            return PlayerPrefs.HasKey(KeyOf(type));
+        }
 
-        public static bool HasKey(GamePrefTypes type) => PlayerPrefs.HasKey(KeyOf(type));
+        public static bool HasKey(GamePrefTypes type)
+        {
+            return PlayerPrefs.HasKey(KeyOf(type));
+        }
 
         public static bool GetBool(GamePrefTypes type, bool defaultValue = false)
         {
@@ -68,20 +83,30 @@ namespace Monet5379
             return PlayerPrefs.GetInt(key, defaultValue ? 1 : 0) == 1;
         }
 
-        public static int GetInt(GamePrefTypes type, int defaultValue = 0) =>
-            PlayerPrefs.GetInt(KeyOf(type), defaultValue);
+        public static int GetInt(GamePrefTypes type, int defaultValue = 0)
+        {
+            return PlayerPrefs.GetInt(KeyOf(type), defaultValue);
+        }
 
-        public static int GetIntOrDefault(string prefTypeName, int defaultValue) =>
-            PlayerPrefs.GetInt(KeyOf(prefTypeName), defaultValue);
+        public static int GetIntOrDefault(string prefTypeName, int defaultValue)
+        {
+            return PlayerPrefs.GetInt(KeyOf(prefTypeName), defaultValue);
+        }
 
-        public static float GetFloat(GamePrefTypes type, float defaultValue = 0f) =>
-            PlayerPrefs.GetFloat(KeyOf(type), defaultValue);
+        public static float GetFloat(GamePrefTypes type, float defaultValue = 0f)
+        {
+            return PlayerPrefs.GetFloat(KeyOf(type), defaultValue);
+        }
 
-        public static string GetString(GamePrefTypes type, string defaultValue = "") =>
-            PlayerPrefs.GetString(KeyOf(type), defaultValue);
+        public static string GetString(GamePrefTypes type, string defaultValue = "")
+        {
+            return PlayerPrefs.GetString(KeyOf(type), defaultValue);
+        }
 
-        public static string GetString(string type, string defaultValue = "") =>
-            PlayerPrefs.GetString(KeyOf(type), defaultValue);
+        public static string GetString(string type, string defaultValue = "")
+        {
+            return PlayerPrefs.GetString(KeyOf(type), defaultValue);
+        }
 
         public static void SetString(string type, string value)
         {
@@ -149,6 +174,5 @@ namespace Monet5379
                 _isDirty = true;
             }
         }
-
     }
 }

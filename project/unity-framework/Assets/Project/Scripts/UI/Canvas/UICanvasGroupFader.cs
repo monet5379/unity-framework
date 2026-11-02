@@ -1,7 +1,6 @@
 using DG.Tweening;
 using DG.Tweening.Core;
 using DG.Tweening.Plugins.Options;
-
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -120,7 +119,7 @@ namespace Monet5379
             CanvasGroup.alpha = startAlpha;
 
             _tweener?.Kill();
-            _tweener = CanvasGroup.DOFade(targetAlpha, duration);
+            _tweener = CreateAlphaTween(targetAlpha, duration);
             _tweener.SetUpdate(true);
 
             if (!Mathf.Approximately(0f, delay))
@@ -152,7 +151,7 @@ namespace Monet5379
             CanvasGroup.alpha = startAlpha;
 
             _tweener?.Kill();
-            _tweener = CanvasGroup.DOFade(targetAlpha, duration);
+            _tweener = CreateAlphaTween(targetAlpha, duration);
             _tweener.SetUpdate(true);
 
             if (!Mathf.Approximately(0f, delay))
@@ -168,6 +167,17 @@ namespace Monet5379
             {
                 _tweener.OnComplete(OnFadeComplete);
             }
+        }
+
+        TweenerCore<float, float, FloatOptions> CreateAlphaTween(float targetAlpha, float duration)
+        {
+            TweenerCore<float, float, FloatOptions> t = DOTween.To(
+                () => CanvasGroup.alpha,
+                x => CanvasGroup.alpha = x,
+                targetAlpha,
+                duration);
+            t.SetTarget(CanvasGroup);
+            return t;
         }
 
         static System.Collections.IEnumerator CoInvokeAfterRealtime(float delay, TweenCallback callback)

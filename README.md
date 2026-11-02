@@ -25,7 +25,7 @@ Play·스모크의 behavioral seam은 **`GameSplash.unity`** 부터다.
 
 **버전·태그의 정본은 `project/unity-framework/Packages/manifest.json`만**이다. README나 Architecture에 pin 숫자를 복사해 두지 않는다.
 
-공유 Core(`com.monet5379.conditional-log` · `com.monet5379.save-layout` · `com.monet5379.tmp-font-pipeline` 등)는 manifest에 **Git URL + 릴리스 태그**로 고정한다. 올릴 때는 **manifest만** 수정하고, 구현 변경은 해당 패키지 repo에서 한다. Unity Registry 패키지(Addressables, URP, Input System 등)도 동일하게 manifest만 본다.
+공유 Core(`com.monet5379.conditional-log` · `com.monet5379.fixed-data` · `com.monet5379.save-layout` · `com.monet5379.tmp-font-pipeline` 등)는 manifest에 **Git URL + 릴리스 태그**로 고정한다. 올릴 때는 **manifest만** 수정하고, 구현 변경은 해당 패키지 repo에서 한다. Unity Registry 패키지(Addressables, URP, Input System 등)도 동일하게 manifest만 본다.
 
 `Library/PackageCache`나 패키지 소스를 이 repo에서 직접 고치지 않는다.
 

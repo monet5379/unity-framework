@@ -6,7 +6,7 @@ namespace Monet5379
 {
     public static class ComponentEx
     {
-        private static List<Component> m_ComponentCache = new List<Component>();
+        private static List<Component> m_ComponentCache = new();
 
         public static Component GetComponentNoAlloc(this GameObject @this, System.Type componentType)
         {
@@ -51,11 +51,11 @@ namespace Monet5379
             }
             else
             {
-                List<T> result = new List<T>();
+                List<T> result = new();
                 result.AddRange(components);
                 if (result.Contains(componentInSelf))
                 {
-                    result.Remove(componentInSelf);
+                    _ = result.Remove(componentInSelf);
                 }
 
                 return result.ToArray();
@@ -110,11 +110,11 @@ namespace Monet5379
             }
             else
             {
-                List<T> result = new List<T>();
+                List<T> result = new();
                 result.AddRange(components);
                 if (result.Contains(componentInSelf))
                 {
-                    result.Remove(componentInSelf);
+                    _ = result.Remove(componentInSelf);
                 }
 
                 return result.ToArray();
@@ -127,7 +127,7 @@ namespace Monet5379
         {
             InfiniteLoopDetector.Reset();
 
-            Stack<string> stack = new Stack<string>();
+            Stack<string> stack = new();
             Transform node = self.transform;
             do
             {
@@ -142,20 +142,20 @@ namespace Monet5379
 
             InfiniteLoopDetector.Reset();
 
-            StringBuilder builder = new StringBuilder("[");
+            StringBuilder builder = new("[");
             while (stack.Count > 0)
             {
                 string name = stack.Pop();
 
                 if (stack.Count > 0)
                 {
-                    builder.Append(name);
-                    builder.Append("/");
+                    _ = builder.Append(name);
+                    _ = builder.Append("/");
                 }
                 else
                 {
-                    builder.Append(name.ToColorString(Colors.BlueViolet));
-                    builder.Append("]");
+                    _ = builder.Append(name.ToColorString(Colors.BlueViolet));
+                    _ = builder.Append("]");
                 }
 
                 InfiniteLoopDetector.Run();
@@ -185,22 +185,29 @@ namespace Monet5379
 
         public static string GetHierarchyName(this GameObject self)
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD || TS_DEVELOPMENT_BUILD 
-            return self.name.ToColorString(Colors.BlueViolet);
-#else
+            if (self == null) { return string.Empty; }
+            else if (GameDefine.IS_DEVELOPMENT_BUILD)
+            {
+                return self.name.ToColorString(Colors.BlueViolet);
+            }
+            else
+            {
                 return self.name;
-#endif
+            }
         }
 
         public static string GetHierarchyName(this Component self)
         {
             if (self == null || self.gameObject == null)
             {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD || TS_DEVELOPMENT_BUILD 
-                return "NULL".ToErrorString();
-#else
-                return "NULL";
-#endif
+                if (GameDefine.IS_DEVELOPMENT_BUILD)
+                {
+                    return "NULL".ToErrorString();
+                }
+                else
+                {
+                    return "NULL";
+                }
             }
 
             return GetHierarchyName(self.gameObject);
@@ -311,9 +318,9 @@ namespace Monet5379
             Transform child = self.transform.Find(path);
             if (child != null)
             {
-                List<T> result = new List<T>();
+                List<T> result = new();
                 Transform[] allChildren = child.GetComponentsInChildren<Transform>(true);
-                
+
                 for (int i = 0; i < allChildren.Length; i++)
                 {
                     if (allChildren[i].name.Contains(objectName))
@@ -325,7 +332,7 @@ namespace Monet5379
                         }
                     }
                 }
-                
+
                 return result.ToArray();
             }
 
@@ -341,7 +348,7 @@ namespace Monet5379
 
         public static Transform[] FindTransformsInChildren(this Component self, string path)
         {
-            List<Transform> result = new List<Transform>();
+            List<Transform> result = new();
             Transform child = self.transform.Find(path);
             if (child != null)
             {
@@ -356,7 +363,7 @@ namespace Monet5379
 
         public static Transform[] FindTransformsInChildrenWithName(this Component self, string name)
         {
-            List<Transform> result = new List<Transform>();
+            List<Transform> result = new();
 
             Transform[] children = self.GetComponentsInChildren<Transform>();
 
@@ -384,7 +391,7 @@ namespace Monet5379
 
         public static GameObject[] FindGameObjectsInChildren(this Component self, string path)
         {
-            List<GameObject> result = new List<GameObject>();
+            List<GameObject> result = new();
 
             Transform child = self.transform.Find(path);
             if (child != null)

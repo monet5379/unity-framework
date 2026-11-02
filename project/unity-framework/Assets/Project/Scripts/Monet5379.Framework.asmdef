@@ -3,16 +3,18 @@
     "rootNamespace": "Monet5379",
     "references": [
         "AddressableLayout.Runtime",
+        "FixedData.Runtime",
         "ConditionalLog.Runtime",
-        "DOTween.Modules",
         "Unity.TextMeshPro",
         "LeanPool"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "DOTween.dll"
+    ],
     "autoReferenced": true,
     "defineConstraints": [],
     "versionDefines": [],

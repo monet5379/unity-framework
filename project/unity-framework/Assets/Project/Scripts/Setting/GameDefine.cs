@@ -2,27 +2,17 @@ namespace Monet5379
 {
     public class GameDefine
     {
-        public static bool DEVELOPMENT_BUILD
+        public static bool IS_DEVELOPMENT_BUILD => UnityEngine.Debug.isDebugBuild;
+
+        public static bool IS_EDITOR_OR_DEVELOPMENT_BUILD
         {
             get
             {
-#if DEVELOPMENT_BUILD
+#if UNITY_EDITOR
                 return true;
+#else
+                return UnityEngine.Debug.isDebugBuild;
 #endif
-
-                return false;
-            }
-        }
-
-        public static bool EDITOR_OR_DEVELOPMENT_BUILD
-        {
-            get
-            {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-                return true;
-#endif
-
-                return false;
             }
         }
 
