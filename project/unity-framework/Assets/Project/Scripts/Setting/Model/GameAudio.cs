@@ -28,7 +28,7 @@ namespace Monet5379
                 if (!Mathf.Approximately(_masterVolume, value))
                 {
                     _masterVolume = value;
-                    //AudioManager.Instance.SetMixerVolume("Master", MasterVolume, false);
+                    AudioManager.Instance.SetMixerVolume("Master", MasterVolume, false);
                     GamePrefs.SetFloat(GamePrefTypes.OPTION_MASTER_VOLUME, value);
                 }
             }
@@ -42,7 +42,7 @@ namespace Monet5379
                     if (!Mathf.Approximately(_musicVolume, value))
                 {
                     _musicVolume = value;
-                    //AudioManager.Instance.SetMixerVolume("Music", MusicVolume, MuteMusic);
+                    AudioManager.Instance.SetMixerVolume("Music", MusicVolume, MuteMusic);
                     GamePrefs.SetFloat(GamePrefTypes.OPTION_MUSIC_VOLUME, value);
                 }
             }
@@ -56,7 +56,7 @@ namespace Monet5379
                 if (!Mathf.Approximately(_ambienceVolume, value))
                 {
                     _ambienceVolume = value;
-                    //AudioManager.Instance.SetAmbienceMixerVolume();
+                    AudioManager.Instance.SetAmbienceMixerVolume();
                     GamePrefs.SetFloat(GamePrefTypes.OPTION_AMBIENCE_VOLUME, value);
                 }
             }
@@ -70,7 +70,7 @@ namespace Monet5379
                 if (!Mathf.Approximately(_sfxVolume, value))
                 {
                     _sfxVolume = value;
-                    //AudioManager.Instance.SetMixerVolume("SFX", SFXVolume, MuteSFX);
+                    AudioManager.Instance.SetMixerVolume("SFX", SFXVolume, MuteSFX);
                     GamePrefs.SetFloat(GamePrefTypes.OPTION_SFX_VOLUME, value);
                 }
             }
@@ -84,7 +84,7 @@ namespace Monet5379
                 if (_muteMusic != value)
                 {
                     _muteMusic = value;
-                    //AudioManager.Instance.SetMixerVolume("Music", MusicVolume, MuteMusic);
+                    AudioManager.Instance.SetMixerVolume("Music", MusicVolume, MuteMusic);
                     GamePrefs.SetBool(GamePrefTypes.OPTION_MUTE_MUSIC, value);
                 }
             }
@@ -98,7 +98,7 @@ namespace Monet5379
                 if (_muteSFX != value)
                 {
                     _muteSFX = value;
-                    //AudioManager.Instance.SetMixerVolume("SFX", SFXVolume, MuteSFX);
+                    AudioManager.Instance.SetMixerVolume("SFX", SFXVolume, MuteSFX);
                     GamePrefs.SetBool(GamePrefTypes.OPTION_MUTE_SFX, value);
                 }
             }

@@ -88,7 +88,7 @@ Assets/Addressables/
 |--------|------|
 | `Monet5379.Framework` | Game(Runtime) 층 asmdef. Kit game 프로필의 Game 역할을 이 repo 이름으로 둔다 |
 | `GameLogTags` | `com.monet5379.conditional-log`용 태그 카탈로그. 대표 태그: Addressables·Resource(Assets), Json·Scriptable(Data), Scene(Flow) |
-| `GameApp` | DontDestroyOnLoad 엔트리. `RuntimeInitializeOnLoadMethod`로 생성 · `sceneLoaded`에서 공통 씬 흐름 · `GoTo(Title\|Main)` · 전환 finalize 코루틴 호스트 |
+| `GameApp` | DontDestroyOnLoad 엔트리. `RuntimeInitializeOnLoadMethod`로 생성 · `Awake`에서 `GameSetting.Initialize` 한 번 · `sceneLoaded`에서 공통 씬 흐름 · `GoTo(Title\|Main)` · 전환 finalize 코루틴 호스트 |
 | `GameBoot` | `PathManager.Load()`와 `BootLabels`를 `BootGroupId`로 `AddressableLabelGroupManager.LoadGroup`. 라벨은 `JSON` · `Scriptable` · `Font_Common`. 첫 씬이 `GameSplash`이면 프리로드를 미루고, 그 외 첫 씬은 `LabelLoadMode.Sync`. 로딩 씬은 `LabelLoadMode.Async`로 시작해 `LoadOperation`을 yield한다. `Apply` 성공 시 `GameJsonData.Load()` — 실패면 `SetBootPreloadResult(false)`로 부트 실패. 결과는 `IsBootPreloaded` / `IsBootPreloadFailed` |
 | `GameJsonData` | `com.monet5379.fixed-data`의 `JsonDataManager`로 `StringUI` · `StringDialogue` 시트를 등록·로드한다. `TryGetString(key, language)`로 UI·대사 문자열을 조회한다. 시트 본문은 `AddressableJsonSheetSource`가 `ResourcesManager.LoadResourceByName<TextAsset>`(sync hit-only)로 읽는다 |
 | `SceneFlow` | 전환 중 `PreviousSceneName` / `TargetSceneName` 보관 (`SceneTransition`이 설정) |
@@ -98,7 +98,7 @@ Assets/Addressables/
 | `IScenePreload` | Loading 씬 `OnEnter`에서 `Run(target)`. 베이스 구현은 위 오케스트레이터. 없으면 프리로드 없이 전환 |
 | `Game*Scene` | 씬에 붙이면 `OnEnter` 훅. 베이스는 비어 있음. 전환은 `GameApp`만 호출 |
 | `GamePrefs` | 언어·오디오·비디오(해상도·전체화면 등) 기기 로컬 설정. `GamePrefTypes` 이름으로 `PlayerPrefs`에 바로 Set/Get. 디스크 기록은 `Flush` → `PlayerPrefs.Save`. 포커스 상실·`GameApp` 일시정지·종료에 호출. 세이브 레이아웃과 분리 |
-| `GameSetting` | `Initialize()`에서 `GameAudio` · `GameLanguage` · `GameVideo`만 `Load()`. 타이틀 플레이 옵션·치트 키는 베이스에 없음 |
+| `GameSetting` | `GameApp.Awake`에서 `Initialize()` 한 번. `GameAudio` · `GameLanguage` · `GameVideo`만 `Load()`. 부트·JSON과 무관. 타이틀 플레이 옵션·치트 키는 베이스에 없음 |
 | `ScriptableDataManager` | 런타임 `SoundAsset` 등록·조회. 사운드 키는 `SoundNames` enum |
 | `AudioManager` | BGM·앰비언스·SFX 재생. `ScriptableDataManager`·`GameSetting.Audio`와 연동 |
 | `GlobalEventSystem` | 전역 이벤트 디스패치 (`GlobalEventType`) |
@@ -119,7 +119,7 @@ Assets/Addressables/
 
 ```text
 1. GameSplash (Build Settings 첫 씬)
-   → GameApp 생성 · PathMeta 로드 · 부트 프리로드는 미룸
+   → GameApp 생성 · GameSetting.Initialize · PathMeta 로드 · 부트 프리로드는 미룸
    → SceneTransition: GameLoading Additive + FadeSceneLoader
    → 로딩 씬에서 boot 그룹 Async yield (슬라이더 0~0.80) · `Apply`에서 `GameJsonData.Load` · 대상 씬 라벨 프리로드
    → GameTitle (Additive, 활성 씬) · Loading 언로드 (finalize)

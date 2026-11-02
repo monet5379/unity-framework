@@ -33,6 +33,7 @@ namespace Monet5379
             }
 
             Instance = this;
+            GameSetting.Instance.Initialize();
             SceneManager.sceneLoaded += OnSceneLoaded;
             OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
         }
