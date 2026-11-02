@@ -39,7 +39,7 @@ namespace Monet5379
             get => _musicVolume;
             set
             {
-                    if (!Mathf.Approximately(_musicVolume, value))
+                if (!Mathf.Approximately(_musicVolume, value))
                 {
                     _musicVolume = value;
                     AudioManager.Instance.SetMixerVolume("Music", MusicVolume, MuteMusic);
