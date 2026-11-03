@@ -22,6 +22,8 @@ Optimization·Plan·ADR은 베이스 단계에서 필수가 아니다. 구조 �
 | manifest pin 정책(숫자는 manifest만) | `com.monet5379.*` 패키지 **구현** (각 패키지 repo) |
 | Core UPM 소비·어댑터 배치 | `ThirdParty/` · `Plugins/` 원본 수정 |
 
+베이스 코드를 `com.monet5379.framework-core`로 옮길지는 코어 repo [CorePromotion.md](https://github.com/monet5379/unity-framework-core/blob/main/docs/CorePromotion.md)의 승격 조건으로 판단한다. 기본값은 베이스에 남기는 것이다.
+
 코드와 문서가 다르면 **코드가 이긴다**. 불일치는 Architecture에 맞추거나 「확인 필요」로 남긴다.
 
 ## Unity 에디터 체크리스트 (에이전트 비대상)
