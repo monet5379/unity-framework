@@ -4,7 +4,7 @@
 
 *게임 베이스 repo의 asmdef·폴더·pin·네임스페이스와, 부트·로컬라이즈 밖으로 남는 공통 코드를 정리한다.*
 
-unity-framework는 출시 타이틀이 아니라 **스튜디오 공통 베이스**이다. Unity 루트는 `project/unity-framework/`이고, 게임 런타임 코드는 `Assets/Project/Scripts/` 아래 **`Monet5379.Framework`** asmdef 한 덩어리로 시작한다. 공유 Core는 Git UPM으로 `Packages/manifest.json`에 pin한다. 부트·씬 전환은 [Architecture_GameApp.md](Architecture_GameApp.md), 문자열·폰트·로컬 TMP는 [Architecture_Localization.md](Architecture_Localization.md), Odin-compat 인스펙터·`[Button]`은 [Architecture_Inspector.md](Architecture_Inspector.md)가 정본이다. 타이틀 fork 후 도메인·GDD는 `docs/project/`와 타이틀 repo Architecture에 둔다.
+unity-framework는 출시 타이틀이 아니라 **스튜디오 공통 베이스**이다. Unity 루트는 `project/unity-framework/`이고, 게임 런타임 코드는 `Assets/Project/Scripts/` 아래 **`Monet5379.Framework`** asmdef 한 덩어리로 시작한다. 공유 Core는 Git UPM으로 `Packages/manifest.json`에 pin한다. **Inspector attribute·장르 중립 Utility**는 `com.monet5379.framework-core` 패키지가 정본이다(문서는 [unity-framework-core `docs/architecture/`](https://github.com/monet5379/unity-framework-core/tree/main/docs/architecture)). 부트·씬 전환은 [Architecture_GameApp.md](Architecture_GameApp.md), 문자열·폰트·로컬 TMP는 [Architecture_Localization.md](Architecture_Localization.md), 베이스 쪽 Inspector 목록·StringTableKey는 [Architecture_Inspector.md](Architecture_Inspector.md). 타이틀 fork 후 도메인·GDD는 `docs/project/`와 타이틀 repo Architecture에 둔다.
 
 ## 책임과 경계 (Responsibilities & Boundaries)
 
@@ -12,7 +12,7 @@ unity-framework는 출시 타이틀이 아니라 **스튜디오 공통 베이스
 
 ### 포함 범위 (In Scope)
 
-- `Monet5379.Framework` asmdef와 공통 스크립트 폴더 배치 (ConditionalLog 태그 · Utility · 오디오 · 기기 로컬 설정)
+- `Monet5379.Framework` asmdef와 공통 스크립트 폴더 배치 (ConditionalLog 태그 · 패키지 Utility 소비 · Framework 전용 extension · 오디오 · 기기 로컬 설정)
 - `Assets/Project/Scenes/`의 공통 씬 에셋 위치 (`GameSplash`, `GameLoading`, `GameTitle`, `GameMain`). 전환 계약은 GameApp
 - Addressables용 **폴더 경로** (`Addressables/Scriptable/Config/`, `Addressables/JSON/`)
 - manifest pin과 `ThirdPartyAdapters/` 등 Game 쪽 연동 자리
@@ -33,9 +33,15 @@ unity-framework는 출시 타이틀이 아니라 **스튜디오 공통 베이스
 ```text
 Packages/manifest.json          ← Core·Unity 패키지 pin (버전 정본)
         │
+        ├── com.monet5379.framework-core (UPM)
+        │       Monet5379.Core.Inspector
+        │       Monet5379.Core.Utility        → Core.Inspector · ConditionalLog.Runtime
+        │       Monet5379.Core.Inspector.Editor (Editor only → Core.Inspector)
+        │
         ▼
 Monet5379.Framework (asmdef)    ← rootNamespace: Monet5379
-        │ references: AddressableLayout.Runtime · FixedData.Runtime · ConditionalLog.Runtime
+        │ references: Monet5379.Core.Utility · Monet5379.Core.Inspector
+        │             · AddressableLayout.Runtime · FixedData.Runtime · ConditionalLog.Runtime
         │             · Unity.TextMeshPro · TmpFontPipeline.Runtime · LeanPool · DOTween.dll (precompiled)
         ├── Application/          ← GameApp
         ├── Scene/                ← GameApp
@@ -48,7 +54,7 @@ Monet5379.Framework (asmdef)    ← rootNamespace: Monet5379
         ├── Data/
         │       ScriptableDataManager   ← SoundAsset. 로컬 텍스트 SO 등록은 Localization
         │       Json/                   ← Localization
-        │       Sound/              SoundAsset · SoundNames
+        │       Sound/              SoundAsset · SoundNames · SoundAssetEx (IsValid)
         ├── Setting/
         │       GameSetting · GameDefine
         │       Model/              GameAudio · GameLanguage · GameVideo
@@ -57,20 +63,16 @@ Monet5379.Framework (asmdef)    ← rootNamespace: Monet5379
         ├── Global/
         │       GlobalEventSystem · GlobalEventType
         ├── Resource/             ← 부트 라벨 소비는 GameApp, 폰트 라벨은 Localization
+        ├── Inspector/            StringTableKeyAttribute only (Localization; 나머지 → framework-core)
         ├── Utility/
-        │       Behaviour/          XBehaviour
-        │       Collections/        Deck · ArrayBuilder · ListMultiMap · SetMultiMap · Order
-        │       Convert/            DataConverter · BitConvert
-        │       Extension/          *Ex (MathEx · StringEx · …) · CollectionEx (`IsValid`)
-        │       Pattern/            Singleton · SingletonMonoBehaviour
-        │       InfiniteLoopDetector
+        │       Extension/          UITextEx only (DOTween·TMP; 나머지 Utility → framework-core)
         └── Develop/
                 └── GameLogTags   ← [LogTagCatalog] static tags
 
 Assets/Project/
 ├── Scripts/          ← Monet5379.Framework
 ├── Scenes/           ← GameSplash · GameLoading · GameTitle · GameMain
-├── Editor/Scripts/   ← Monet5379.Framework.Editor (Editor 전용; Inspector → Architecture_Inspector)
+├── Editor/Scripts/   ← Monet5379.Framework.Editor (StringTableKey Inspector; catch-all → 패키지 Editor asmdef)
 ├── Tests/            ← 폴더만
 ├── Content/          ← 폴더만
 └── Scripts/ThirdPartyAdapters/  ← 폴더만 (.meta)
@@ -89,13 +91,15 @@ Assets/Addressables/
 | `ScriptableDataManager` | 런타임 `SoundAsset` 등록·조회(`SoundNames`). `FontRoleCatalog` · `LocalizedTextStyleTable` 등록은 Localization |
 | `AudioManager` | BGM·앰비언스·SFX 재생. `ScriptableDataManager`·`GameSetting.Audio`와 연동 |
 | `GlobalEventSystem` | 전역 이벤트 디스패치 (`GlobalEventType`) |
-| `CollectionEx` | `Extension/CollectionEx.cs`. `T[]`·`List<>`(인덱스 포함)·`SoundAsset`용 `IsValid` extension. `AudioManager`·`Deck` 등 |
-| `DataConverter` · `BitConvert` | `Utility/Convert/`. enum·문자열·비트 변환. **`Scripts/Data/`(SO·매니저)와 경로·역할 구분** |
-| `Deck<T>` · `ArrayBuilder<T>` | 컬렉션 유틸. 베이스에서는 오디오 SFX 풀(`AudioManager`) 등 장르 중립 용도 |
-| `XBehaviour` | `MonoBehaviour` 베이스. `OnStart`·활성화(`IsStarted` 이후)에 `RegisterGlobalEvent`, 비활성·파괴 시 `UnregisterGlobalEvent`. `StartXCoroutine`은 hierarchy 비활성이면 null |
-| `InfiniteLoopDetector` | 에디터 `#if UNITY_EDITOR` 루프 감지. Runtime asmdef에 두어 `ComponentEx` 등에서 참조 |
+| `CollectionEx` | 패키지 `Monet5379.Core.Utility` — `T[]`·`List<>`(인덱스 포함)용 `IsValid`. `AudioManager`·`Deck` 등 |
+| `SoundAssetEx` | `Data/Sound/SoundAssetEx.cs` — `SoundAsset`용 `IsValid` (`SoundNames.None` 제외). 패키지 Utility에는 두지 않음 |
+| `DataConverter` · `BitConvert` | 패키지 Utility `Convert/`. enum·문자열·비트 변환. **`Scripts/Data/`(SO·매니저)와 경로·역할 구분** |
+| `Deck<T>` · `ArrayBuilder<T>` | 패키지 Utility 컬렉션. 베이스에서는 오디오 SFX 풀(`AudioManager`) 등 장르 중립 용도 |
+| `XBehaviour` | 패키지 Utility. `MonoBehaviour` 베이스 · 전역 이벤트 · `[FoldoutGroup]`/`[Button]` attribute |
+| `InfiniteLoopDetector` | 패키지 Utility. 에디터 `#if UNITY_EDITOR` 루프 감지 |
+| `UITextEx` | `Utility/Extension/UITextEx.cs` — DOTween·TMP 결합. 프리팹·로컬라이즈는 `UILocalizedText` 우선 (Localization) |
 
-공유 Core 패키지 id( pin은 manifest만 본다): `com.monet5379.addressable-layout`, `com.monet5379.conditional-log`, `com.monet5379.fixed-data`, `com.monet5379.save-layout`, `com.monet5379.tmp-font-pipeline`.
+공유 Core 패키지 id( pin은 manifest만 본다): `com.monet5379.addressable-layout`, `com.monet5379.conditional-log`, `com.monet5379.fixed-data`, `com.monet5379.framework-core`, `com.monet5379.save-layout`, `com.monet5379.tmp-font-pipeline`.
 
 ## 흐름 (Flow)
 
@@ -111,16 +115,17 @@ Play seam과 Splash→Title→Main, 부트 프리로드·실패 대기는 [Archi
 
 *베이스 repo에서 깨지면 이후 타이틀 전부에 파급되는 골격 계약이다.*
 
-- **참조 방향:** Game(`Monet5379.Framework`) → Core UPM만. Core가 Game asmdef를 참조하지 않는다.
+- **참조 방향:** Game(`Monet5379.Framework`) → Core UPM(`Monet5379.Core.*` 포함)만. Core·패키지가 Game asmdef를 참조하지 않는다.
+- **framework-core:** Inspector·Utility **구현**은 `com.monet5379.framework-core` repo에서만 수정한다. 베이스는 manifest pin과 Framework 전용 잔여(`UITextEx`, `SoundAssetEx`, `StringTableKey*`)만.
 - **패키지:** `Library/PackageCache`와 패키지 **소스**를 이 repo에서 수정하지 않는다. 올릴 때는 `manifest.json`만 고친다.
 - **ThirdParty / Plugins:** 벤더 원본 수정 금지. SDK 연동은 `Project/Scripts/ThirdPartyAdapters/` 등 Game 쪽만.
 - **Runtime / Editor:** Runtime asmdef는 Editor asmdef를 references에 넣지 않는다. `Monet5379.Framework.Editor`는 `Assets/Project/Editor/Scripts/`에 두고 `Monet5379.Framework`만 참조한다.
 - **Addressables 경로:** Scriptable Config는 `Addressables/Scriptable/Config/`, JSON 표·스트링은 `Addressables/JSON/`. `Resources/`와 동일 키 이중 등록 금지 ([AssetsLayout.md](../../../unity-studio-kit/docs/game/AssetsLayout.md)).
 - **문서 vs manifest:** 패키지 **버전 숫자**는 README·Architecture에 복사하지 않고 `Packages/manifest.json`만 본다.
 - **네임스페이스:** `Monet5379.Framework` asmdef의 `rootNamespace`와 동일하게 런타임 타입은 **`Monet5379` 하나**만 쓴다. 하위 네임스페이스(`Monet5379.Setting` 등)는 두지 않는다. 폴더(`Setting/` · `Data/` 등)는 배치·탐색용이다.
-- **TMP extension:** 범용 TMP helper는 `Utility/Extension/UITextEx.cs` (`SetText`, `FadeOut` 등). 프리팹·로컬라이즈는 `UILocalizedText`를 우선한다 (Localization).
-- **Utility vs Data 경로:** `Scripts/Data/`는 Scriptable·사운드 SO·`ScriptableDataManager`와 **`Data/Json/`**(FixedData 연동, 계약은 Localization) 도메인이다. enum·문자열·비트 변환은 **`Utility/Convert/`**(`DataConverter`, `BitConvert`)에 둔다. **`Utility/Data/`는 쓰지 않는다** (과거 `DataValidator` 등 JSON 행 검증은 베이스에서 제거·`CollectionEx`로 대체).
-- **Utility 범위:** 베이스 `Utility/`는 장르 중립 extension·컬렉션·패턴만. 타이틀 전용 규칙(`StatEx`, `Gacha`, 도메인 `*Ex` 등)은 fork repo에 둔다.
+- **TMP extension:** 범용 TMP helper는 Framework `Utility/Extension/UITextEx.cs` (`SetText`, `FadeOut` 등). 나머지 Utility는 패키지 소비. 프리팹·로컬라이즈는 `UILocalizedText`를 우선한다 (Localization).
+- **Utility vs Data 경로:** `Scripts/Data/`는 Scriptable·사운드 SO·`ScriptableDataManager`와 **`Data/Json/`**(FixedData 연동, 계약은 Localization) 도메인이다. enum·문자열·비트 변환은 패키지 **`Utility/Convert/`**(`DataConverter`, `BitConvert`)에 둔다. **`Utility/Data/`는 쓰지 않는다** (과거 `DataValidator` 등 JSON 행 검증은 베이스에서 제거·`CollectionEx`로 대체). `SoundAsset.IsValid`는 **`Data/Sound/SoundAssetEx.cs`**.
+- **Utility 범위:** 장르 중립 extension·컬렉션·패턴은 **패키지** `Monet5379.Core.Utility`. 베이스 `Utility/`에는 DOTween·TMP 결합(`UITextEx`)만 남긴다. 타이틀 전용 규칙(`StatEx`, `Gacha`, 도메인 `*Ex` 등)은 fork repo에 둔다. 패키지 Utility 규칙 정본: [unity-framework-core Architecture_Utility](https://github.com/monet5379/unity-framework-core/blob/main/docs/architecture/Architecture_Utility.md).
 - **기기 로컬 설정:** 베이스 `GamePrefTypes`는 **언어·오디오·비디오**만 다룬다. 플레이 옵션·치트·동적 `string` 키는 타이틀 fork에서 enum 확장 또는 fork 전용 `GamePrefs`로 추가한다. 베이스 `GamePrefs`는 **`GamePrefTypes`만** 노출한다. 읽기/쓰기는 `GameSetting` 모델과 `GamePrefs`만 쓰고, `com.monet5379.save-layout`에 설정 슬롯을 두지 않는다. PlayerPrefs 키 = `GameDefine.IS_EDITOR_OR_DEVELOPMENT_BUILD`이면 `DEV_MONET5379_`, 아니면 `MONET5379_`, 뒤에 enum 멤버 이름(`ToString()`). 값은 Set 직후 메모리에 있고, `Flush`가 디스크에 쓴다. 모바일·콘솔 일시정지와 PC 포커스 상실·종료가 그 기록 시점이다.
 
 ## 변경 가이드 (Change Guidelines)
@@ -129,14 +134,15 @@ Play seam과 Splash→Title→Main, 부트 프리로드·실패 대기는 [Archi
 
 | 변경 | 확인 |
 |------|------|
-| Game asmdef 이름·references | `Assets/Project/Scripts/Monet5379.Framework.asmdef` · `AGENTS.md` override 표 |
+| Game asmdef 이름·references | `Assets/Project/Scripts/Monet5379.Framework.asmdef` · `AGENTS.md` override 표 · 패키지 README asmdef 표 |
+| framework-core 버전·API | `Packages/manifest.json` · [unity-framework-core CHANGELOG](https://github.com/monet5379/unity-framework-core/blob/main/Packages/com.monet5379.framework-core/CHANGELOG.md) |
 | ConditionalLog 태그 추가 | `Develop/GameLogTags.cs` · 패키지 카탈로그 규약 |
 | Core 버전 올리기 | `Packages/manifest.json`만 · breaking은 패키지 repo 릴리스 노트 |
 | 공통 씬·부트 흐름 | [Architecture_GameApp.md](Architecture_GameApp.md) |
 | 기기 로컬 설정 키 | `Prefs/GamePrefTypes.cs`(언어·오디오·비디오만) · 읽기/쓰기는 `Setting/` · 디스크는 `GamePrefs.Flush` |
 | Addressables 폴더 경로 | 3층 경로(AssetsLayout) · Addressables 그룹 설정(`AddressableAssetsData/` — GUID 수동 편집 금지). 라벨·시트·TMP 계약은 Localization |
-| Editor 툴 | `Assets/Project/Editor/Scripts/` · `Monet5379.Framework.Editor.asmdef` (Runtime references 금지). Inspector 파이프라인은 [Architecture_Inspector.md](Architecture_Inspector.md) |
-| Utility 배치 | SO·매니저는 `Data/` · 변환은 `Utility/Convert/` · `IsValid` extension은 `Utility/Extension/CollectionEx.cs` · PascalCase 하위 폴더(`Collections/`, `Convert/`) |
+| Editor 툴 | `Assets/Project/Editor/Scripts/` · `Monet5379.Framework.Editor.asmdef` (Runtime references 금지). StringTableKey Inspector는 Localization · [Architecture_Inspector.md](Architecture_Inspector.md). catch-all·`[Button]` drawer는 패키지 `Monet5379.Core.Inspector.Editor` |
+| Utility 배치 | 패키지: [Architecture_Utility](https://github.com/monet5379/unity-framework-core/blob/main/docs/architecture/Architecture_Utility.md). Framework: `Data/Sound/SoundAssetEx.cs` · `Utility/Extension/UITextEx.cs` |
 | 오디오 재생 | `Audio/` · `ScriptableDataManager`의 `SoundAsset` · `GameSetting.Audio` |
 
 구조·계약이 바뀌면 이 파일 해당 절만 갱신한다. 부트·로컬라이즈 계약은 해당 Architecture를 갱신한다. 에디터 전용 작업 목록은 [`docs/studio/README.md`](../README.md) 체크리스트를 본다.
@@ -145,7 +151,8 @@ Play seam과 Splash→Title→Main, 부트 프리로드·실패 대기는 [Archi
 
 - [Architecture_GameApp.md](Architecture_GameApp.md) — 부트·씬 전환·로딩 프리로드
 - [Architecture_Localization.md](Architecture_Localization.md) — 문자열 시트·폰트·로컬 TMP
-- [Architecture_Inspector.md](Architecture_Inspector.md) — 인스펙터 attribute · catch-all Editor
+- [Architecture_Inspector.md](Architecture_Inspector.md) — 베이스 잔여 Inspector · 패키지 정본 링크
+- [unity-framework-core Architecture](https://github.com/monet5379/unity-framework-core/tree/main/docs/architecture) — Inspector · Utility UPM 정본
 - [`docs/studio/architecture/README.md`](README.md) — 목차
 - [`docs/studio/README.md`](../README.md) — 에디터 체크리스트
 - [`AGENTS.md`](../../../AGENTS.md) — override·behavioral seam

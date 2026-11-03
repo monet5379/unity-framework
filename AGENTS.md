@@ -79,7 +79,7 @@ Kit 규약과 다른 값은 반드시 이 표(또는 아래 커밋 표)에 적�
 | behavioral seam | `GameSplash.unity`부터 Play |
 | 측정·「완료」제약 | — |
 | asmdef (Game) | `Monet5379.Framework` (`rootNamespace`: `Monet5379`) — Kit의 Game 층 역할 |
-| 공유 Core 패키지 id | `com.monet5379.addressable-layout` · `com.monet5379.conditional-log` · `com.monet5379.fixed-data` · `com.monet5379.save-layout` · `com.monet5379.tmp-font-pipeline` |
+| 공유 Core 패키지 id | `com.monet5379.addressable-layout` · `com.monet5379.conditional-log` · `com.monet5379.fixed-data` · `com.monet5379.framework-core` · `com.monet5379.save-layout` · `com.monet5379.tmp-font-pipeline` |
 | 네임스페이스 루트 | `Monet5379` |
 | Unity CLI 진입점 | — (에디터만). 정본 `unity-studio-kit/docs/common/UnityCliAgent.md` |
 | Unity CLI 정본 문서 | — |
