@@ -26,7 +26,7 @@
       "hash": "0414e5fef14765e42d1a21a84591947304efba7e"
     },
     "com.monet5379.framework-core": {
-      "version": "https://github.com/monet5379/unity-framework-core.git?path=/Packages/com.monet5379.framework-core#v0.1.1",
+      "version": "https://github.com/monet5379/unity-framework-core.git?path=/Packages/com.monet5379.framework-core#v0.1.2",
       "depth": 0,
       "source": "git",
       "dependencies": {
