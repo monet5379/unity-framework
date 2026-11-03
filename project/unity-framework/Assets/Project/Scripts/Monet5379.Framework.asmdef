@@ -5,6 +5,7 @@
         "AddressableLayout.Runtime",
         "Monet5379.Core.Inspector",
         "Monet5379.Core.Event",
+        "Monet5379.Core.Localization",
         "Monet5379.Core.Utility",
         "FixedData.Runtime",
         "ConditionalLog.Runtime",

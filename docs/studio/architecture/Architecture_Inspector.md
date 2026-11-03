@@ -1,23 +1,23 @@
-# Architecture: Inspector
+# Architecture: Inspector (베이스 잔여)
 
 ## 개요 (Overview)
 
-Odin-compat 인스펙터 attribute · UI Toolkit catch-all · `[Button]` 파이프라인의 **실행 계약 정본**은 UPM repo [unity-framework-core — Architecture_Inspector.md](https://github.com/monet5379/unity-framework-core/blob/main/docs/architecture/Architecture_Inspector.md)이다. Utility 경계는 동 repo [Architecture_Utility.md](https://github.com/monet5379/unity-framework-core/blob/main/docs/architecture/Architecture_Utility.md)를 본다.
+*베이스 repo에 남는 Inspector 코드가 없을 때, 패키지 asmdef와 manifest pin만 정리한다.*
 
-## 베이스 repo에 남는 것
+공통 Inspector attribute·catch-all Editor는 **`com.monet5379.framework-core`**가 정본이다 ([Architecture_Inspector.md](https://github.com/monet5379/unity-framework-core/blob/main/docs/architecture/Architecture_Inspector.md)).
 
-Localization 전용 Inspector는 JSON 경로가 베이스 Addressables에 묶여 있어 **`Monet5379.Framework`** · **`Monet5379.Framework.Editor`**에 둔다. 상세는 [Architecture_Localization.md](Architecture_Localization.md) §StringTableKey · 변경 가이드 표.
+`[StringTableKey]` · `StringTableKeyDrawer` · `StringTableKeyCatalog`는 **`Monet5379.Core.Localization`** / **`Monet5379.Core.Localization.Editor`**로 옮겼다. JSON 키 catalog 기본 경로와 binding 계약은 [framework-core Architecture_Localization](https://github.com/monet5379/unity-framework-core/blob/main/docs/architecture/Architecture_Localization.md) · [Architecture_Localization.md](Architecture_Localization.md)를 본다.
 
-| 구분 | 경로 |
-|------|------|
-| Runtime | `Assets/Project/Scripts/Inspector/StringTableKeyAttribute.cs` |
-| Editor | `Assets/Project/Editor/Scripts/Inspector/StringTableKeyDrawer.cs` · `StringTableKeyDropdown.cs` · `Internal/StringTableKeyCatalog.cs` |
+## asmdef
 
-패키지 `com.monet5379.framework-core`를 manifest에 pin하면 catch-all Inspector(`MonoBehaviourInspector` 등)는 **패키지** `Monet5379.Core.Inspector.Editor`에서 제공한다. 베이스 Editor asmdef는 StringTableKey만 추가로 유지하면 된다.
+| asmdef | 역할 |
+|--------|------|
+| `Monet5379.Framework` | Runtime. `Monet5379.Core.Inspector` · `Monet5379.Core.Localization` 등 패키지 참조 |
+| `Monet5379.Framework.Editor` | `Monet5379.Framework`만 참조. StringTableKey Editor 스크립트는 패키지에 있음 |
+
+패키지 pin 시 **`Monet5379.Core.Inspector.Editor`**가 `[Button]` drawer·catch-all을 제공한다. 베이스 Editor asmdef는 타이틀 전용 Inspector만 추가하면 된다.
 
 ## 관련 문서 (See also)
 
-- [Architecture_FrameworkBase.md](Architecture_FrameworkBase.md) — asmdef references · pin
-- [Architecture_Localization.md](Architecture_Localization.md) — `[StringTableKey]` · catalog
-- [unity-framework-core Architecture_Inspector](https://github.com/monet5379/unity-framework-core/blob/main/docs/architecture/Architecture_Inspector.md)
-- [`docs/studio/architecture/README.md`](README.md)
+- [Architecture_Localization.md](Architecture_Localization.md) — 부트·JSON·`GameLocalizationSource`
+- [Architecture_FrameworkBase.md](Architecture_FrameworkBase.md) — asmdef 트리

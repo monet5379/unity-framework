@@ -3,7 +3,7 @@
     "com.monet5379.addressable-layout": "https://github.com/monet5379/unity-addressable.git?path=/project/unity-addressable/Packages/com.monet5379.addressable-layout#v0.8.0",
     "com.monet5379.conditional-log": "https://github.com/monet5379/unity-conditional-log.git?path=/Packages/com.monet5379.conditional-log#v0.2.3",
     "com.monet5379.fixed-data": "https://github.com/monet5379/unity-fixed-data.git?path=/project/unity-fixed-data/Packages/com.monet5379.fixed-data#v0.1.0",
-    "com.monet5379.framework-core": "https://github.com/monet5379/unity-framework-core.git?path=/Packages/com.monet5379.framework-core#v0.2.0",
+    "com.monet5379.framework-core": "https://github.com/monet5379/unity-framework-core.git?path=/Packages/com.monet5379.framework-core#v0.3.2",
     "com.monet5379.save-layout": "https://github.com/monet5379/unity-save-layout.git?path=/Packages/com.monet5379.save-layout#v0.1.0",
     "com.monet5379.tmp-font-pipeline": "https://github.com/monet5379/unity-tmp-font.git?path=/Packages/com.monet5379.tmp-font-pipeline#v0.2.1",
     "com.unity.2d.animation": "16.0.1",

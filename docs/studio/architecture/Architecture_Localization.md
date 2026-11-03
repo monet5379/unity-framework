@@ -46,10 +46,11 @@ flowchart TB
   STY2["LocalizedTextStyleTable"] --> T
 
   SET["GameLanguage.SetLanguage"] --> EVT["GAME_LANGUAGE_CHANGED"]
-  EVT --> ULT
-  SET --> ALIGN["FontLanguageLabelLoader<br/>CoAlignGameLanguage 등"]
+  SET --> LCTX["LocalizationContext.RaiseLanguageChanged"]
+  LCTX --> ULT
+  EVT --> ALIGN["FontLanguageLabelLoader<br/>CoAlignGameLanguage 등"]
   ALIGN --> FLL
-  GS["GameSetting.Language"] --> ULT
+  SRC["LocalizationContext.Source<br/>GameLocalizationSource"] --> ULT
 ```
 
 ## 책임과 경계 (Responsibilities & Boundaries)
@@ -61,13 +62,12 @@ flowchart TB
 - `GameJsonData`와 `AddressableJsonSheetSource`의 시트 등록·조회 (`StringData` 행)
 - `AddressableLabels`의 `Font.*` · `GetFontLabel`
 - `FontLanguageLabelLoader`의 언어별 폰트 라벨 acquire·release
-- `UILocalizedText`와 `LocalizedTextContentBinding` · `LocalizedTextFontBinding` · `LocalizedTextTypographyBinding`
-- `LocalizedTextFontCatalogLanguageIds` (`LanguageNames` → catalog 언어 id)
-- PathMeta 키 `FontRoleCatalog` · `LocalizedTextStyleTable`과 `ScriptableDataManager.RegisterLocalizedTextAssetsFromLayout`
-- 프리팹 `StringKey` 선택: `[StringTableKey]` · `StringTableKeyCatalog` · Editor drawer (`Assets/Addressables/JSON/`의 `StringUI.json` · `StringDialogue.json` 키 목록)
+- `GameLocalizationSource` · `[BeforeSceneLoad]` `LocalizationContext.Register` ([framework-core Architecture_Localization](https://github.com/monet5379/unity-framework-core/blob/main/docs/architecture/Architecture_Localization.md))
+- `LanguageNames` enum (패키지). `GameLanguage.SetLanguage` → `GAME_LANGUAGE_CHANGED` + `LocalizationContext.RaiseLanguageChanged`
 
 ### 제외 범위 (Out of Scope)
 
+- **`UILocalizedText` · binding · `[StringTableKey]`** — 패키지 [Architecture_Localization](https://github.com/monet5379/unity-framework-core/blob/main/docs/architecture/Architecture_Localization.md)
 - 부트 그룹을 언제 로드하고 `Apply`를 언제 호출하는지 → [Architecture_GameApp.md](Architecture_GameApp.md)
 - `GameLanguage`의 PlayerPrefs 저장·`GameSetting.Initialize` → [Architecture_FrameworkBase.md](Architecture_FrameworkBase.md)
 - `com.monet5379.fixed-data` · `com.monet5379.tmp-font-pipeline` **구현** (패키지 repo). 여기서는 pin·호출만
@@ -89,19 +89,15 @@ GameBoot.Apply
       ├── PathMeta FontRoleCatalog
       └── PathMeta LocalizedTextStyleTable (있을 때)
 
-UILocalizedText (partial: Editor OnValidate · AutoSetting)
-├── LocalizedTextContentBinding     [StringTableKey] StringKey · ReloadFromTable(FindStringClone)
-├── LocalizedTextFontBinding        FontUsageRole · ApplyFontFromPipeline · UseCustomLanguage label hold
-└── LocalizedTextTypographyBinding  LocalizedTextUsage · CustomAdditionalFontSize · OverrideFontSize( owner )
+UILocalizedText — 패키지 Monet5379.Core.Localization (partial: Editor OnValidate · AutoSetting)
+├── LocalizedTextContentBinding     Source.TryGetString
+├── LocalizedTextFontBinding        Source.FontRoleCatalog · Acquire/ReleaseFontLanguage
+└── LocalizedTextTypographyBinding  Source.StyleTable
 
-RefreshForLanguage(displayLanguage)
-  1. Font binding Apply        (TMP font 교체 전 text 비움)
-  2. Typography binding Apply
-  3. Content ReloadFromTable
-  4. Content WriteTo
+RefreshForLanguage(displayLanguage) — 패키지 정본. 순서: Font → Typography → Content → WriteTo
 
-GameLanguage.SetLanguage → GAME_LANGUAGE_CHANGED
-└── UILocalizedText (XBehaviour 구독, _ignoreLanguageChangedEvent로 차단 가능)
+GameLanguage.SetLanguage → GAME_LANGUAGE_CHANGED + LocalizationContext.RaiseLanguageChanged
+└── UILocalizedText (LanguageChanged, _ignoreLanguageChangedEvent)
 ```
 
 | 식별자 | 역할 |
@@ -111,11 +107,8 @@ GameLanguage.SetLanguage → GAME_LANGUAGE_CHANGED
 | `AddressableLabels` | `Font.*`는 지역별 폰트 묶음. `GetFontLabel(languageNameToken)`으로 `LanguageNames.ToString()` → Addressables 라벨. 부트 상수 `JSON` · `Scriptable` · `Font_Common`의 로드 시점은 GameApp |
 | `FontLanguageLabelLoader` | 게임·커스텀 언어용 폰트 라벨의 sync/async 적재·해제. `GetLabel`은 `GetFontLabel(language.ToString())`. `CoAlignGameLanguage` 등으로 언어 전환 시 게임 언어 라벨 ref를 정렬한다. `LocalizedTextFontBinding`의 `UseCustomLanguage`는 `OnEnabled`/`OnDisabled`에서 acquire·release |
 | `LocalizedTextFontCatalogLanguageIds` | `LanguageNames` → `FontRoleCatalog` 조회 id (`KO`, `EN`, `SC`, …). `None`·미지원은 `null` |
-| `UILocalizedText` | TMP UI 한 컴포넌트. 직렬화 binding 세 필드와 같은 GameObject의 `TextMeshProUGUI`. `RefreshIfLanguageChanged`는 `GameSetting.Language`와 `_lastAppliedLanguage`를 비교한다. `OverrideFontSize` · `SetRuntimeText` · `SetSpritePrefix` 등은 Content/Typography를 경유한다 |
-| `LocalizedTextContentBinding` | `StringKey`로 `GameJsonData.FindStringClone`. 런타임 `_content`·스프라이트 접두 `_spriteContent`를 `WriteTo`에서 우선순위 합성한다. 키·런타임·스프라이트가 모두 비면 `ResetText` |
-| `LocalizedTextFontBinding` | `ScriptableDataManager.FontRoleCatalog`에서 `PipelineRole`(`FontUsageRole`) 폰트를 가져온다. `ApplyFontFromPipeline`이 false면 폰트를 바꾸지 않는다 |
-| `LocalizedTextStyleTable` | (선택) PathMeta `LocalizedTextStyleTable` 키로 부트 후 로드. `LocalizedTextTypographyBinding`의 `LocalizedTextUsage` → 크기·Bold/Italic |
-| `StringTableKeyAttribute` | `LocalizedTextContentBinding.StringKey`에 붙는 마커. Editor `StringTableKeyDrawer`가 `StringTableKeyCatalog` 키 목록 드롭다운을 연다 |
+| `GameLocalizationSource` | `ILocalizationSource`. `GameSetting` · `GameJsonData` · `ScriptableDataManager` · `FontLanguageLabelLoader` 위임. `BeforeSceneLoad` Register |
+| `UILocalizedText` | 패키지. `LocalizationContext.Source`·`LanguageChanged`. 상세는 [framework-core Architecture_Localization](https://github.com/monet5379/unity-framework-core/blob/main/docs/architecture/Architecture_Localization.md) |
 | `ScriptableDataManager.RegisterLocalizedTextAssetsFromLayout` | PathMeta 키 `FontRoleCatalog` · (있을 때) `LocalizedTextStyleTable`을 `ResourcesManager.LoadResource`로 적재. `SoundAsset` 등록은 FrameworkBase |
 
 ## 흐름 (Flow)
@@ -135,12 +128,12 @@ GameLanguage.SetLanguage → GAME_LANGUAGE_CHANGED
 4. RefreshForLanguage
    Font → Typography → Content ReloadFromTable → WriteTo
 5. 언어 변경 (전역)
-   GameLanguage.SetLanguage → GAME_LANGUAGE_CHANGED
+   GameLanguage.SetLanguage → GAME_LANGUAGE_CHANGED · LocalizationContext.RaiseLanguageChanged
    지역 Font_* 는 FontLanguageLabelLoader(CoAlignGameLanguage 등)가 on-demand로 정렬
 ```
 
 - 부트 resident는 `Font_Common`만이다. 지역별 `Font_*`는 `AddressableLabels.GetFontLabel` · `FontLanguageLabelLoader`로 적재한다.
-- `GameLanguage.SetLanguage`는 `GAME_LANGUAGE_CHANGED`만 보낸다. 전역 폰트 라벨 정렬은 타이틀·로더 호출(`CoAlignGameLanguage` 등)이 담당한다.
+- `GameLanguage.SetLanguage`는 `GAME_LANGUAGE_CHANGED`와 **`LocalizationContext.RaiseLanguageChanged`**를 보낸다. 전역 폰트 라벨 정렬은 타이틀·로더 호출(`CoAlignGameLanguage` 등)이 담당한다. `UILocalizedText`는 패키지 `LocalizationContext`를 본다.
 - 시트 본문 읽기는 **`ResourcesManager.LoadResourceByName` sync hit-only**이다. 부트 전·Addressables miss에서 조회하지 않는다.
 - Font binding `Apply`는 폰트 asset을 바꾸기 전에 TMP `text`를 비운다. 언어 갱신은 **폰트 → 타이포 → 문자열** 순서로 맞춘다.
 
@@ -162,7 +155,7 @@ GameLanguage.SetLanguage → GAME_LANGUAGE_CHANGED
 *문자열·폰트 계약을 깨면 로컬 UI가 빈 글자이거나 폰트 라벨이 남는다.*
 
 - **JSON 시트:** Addressables `JSON` 라벨 프리로드가 끝난 뒤(`GameBoot.Apply`)에만 `GameJsonData.Load`를 호출한다. 행 타입은 `StringData`이며 `[Preserve]`로 stripping을 막는다. 시트 본문 읽기는 **`ResourcesManager.LoadResourceByName` sync hit-only** — 부트 전·Addressables miss에서 조회하지 않는다.
-- **로컬 UI 문자열·폰트:** 부트 resident는 `Font_Common`만(`BootLabels`). 지역별 `Font_*` 라벨은 `AddressableLabels.GetFontLabel` · `FontLanguageLabelLoader`로 on-demand 적재한다. `FontRoleCatalog`는 Scriptable 부트 적재 뒤 PathMeta로 sync 로드한다. catalog 폰트 조회는 `LocalizedTextFontCatalogLanguageIds.ToCatalogId`를 거친다. `GameLanguage.SetLanguage`는 `GAME_LANGUAGE_CHANGED`만 보낸다 — 전역 폰트 라벨 정렬은 타이틀·로더 호출(`CoAlignGameLanguage` 등)이 담당한다. `UILocalizedText`는 표시 언어(`GameSetting.Language`) 기준으로 `RefreshForLanguage`를 탄다.
+- **로컬 UI 문자열·폰트:** 부트 resident는 `Font_Common`만(`BootLabels`). 지역별 `Font_*` 라벨은 `AddressableLabels.GetFontLabel` · `FontLanguageLabelLoader`로 on-demand 적재한다. `FontRoleCatalog`는 Scriptable 부트 적재 뒤 PathMeta로 sync 로드한다. catalog 폰트 조회는 `LocalizedTextFontCatalogLanguageIds.ToCatalogId`를 거친다. `GameLanguage.SetLanguage`는 `GAME_LANGUAGE_CHANGED`와 **`LocalizationContext.RaiseLanguageChanged`**를 보낸다 — 전역 폰트 라벨 정렬은 타이틀·로더 호출(`CoAlignGameLanguage` 등)이 담당한다. `UILocalizedText`는 패키지 `LocalizationContext`·`Source.CurrentLanguage` 기준으로 `RefreshForLanguage`를 탄다.
 - **갱신 순서:** `RefreshForLanguage`에서 Font binding이 TMP 텍스트를 비운 뒤 폰트를 바꾸므로, Content `ReloadFromTable`/`WriteTo`는 Font·Typography **이후**에 실행한다.
 - **Addressables 경로:** Scriptable Config는 `Addressables/Scriptable/Config/`, JSON 표·스트링은 `Addressables/JSON/` (폴더 계약 전문은 FrameworkBase). `FontRoleCatalog.asset`의 PathMeta 키는 `FontRoleCatalog`이다. StringTableKey catalog는 동일 JSON 경로의 `StringUI.json` · `StringDialogue.json`을 Editor에서 직접 읽는다.
 - **프리팹:** 로컬 문자열·폰트는 `UILocalizedText`와 같은 GameObject의 `TextMeshProUGUI`를 쓴다. `StringKey`는 `[StringTableKey]` 드롭다운으로 고르고, 런타임 전용 카피는 `SetRuntimeText` 등 API로 넣는다.
@@ -174,10 +167,10 @@ GameLanguage.SetLanguage → GAME_LANGUAGE_CHANGED
 | 변경 | 확인 |
 |------|------|
 | JSON 스트링 시트 | `Data/Json/` · manifest `com.monet5379.fixed-data` pin · `StringUI` / `StringDialogue` PathMeta · 부트 `JSON` 라벨 · `StringData` · 호출 시점은 GameApp `Apply` |
-| StringKey 인스펙터 | `Inspector/StringTableKeyAttribute.cs` · `Editor/Scripts/Inspector/StringTableKeyCatalog.cs` · drawer/dropdown · JSON `Assets/Addressables/JSON/StringUI.json` · `StringDialogue.json` |
-| 로컬 UI TMP | `UI/Localized/` · `UILocalizedText` · binding 세 클래스 · manifest `com.monet5379.tmp-font-pipeline` pin · PathMeta `FontRoleCatalog` · (선택) `LocalizedTextStyleTable` |
+| StringKey 인스펙터 | 패키지 `Editor/Localization/` · JSON `Assets/Addressables/JSON/StringUI.json` · `StringDialogue.json` |
+| 로컬 UI TMP | 패키지 `Runtime/Localization/` · manifest `com.monet5379.framework-core` · `com.monet5379.tmp-font-pipeline` · PathMeta `FontRoleCatalog` · (선택) `LocalizedTextStyleTable` |
 | 언어별 폰트 Addressables | `Resource/AddressableLabels.cs` · `FontLanguageLabelLoader` · `LocalizedTextFontCatalogLanguageIds` · Addressables `Font_*` 라벨 그룹 · 부트 `Font_Common` |
-| 언어 변경 이벤트 | `GameLanguage.SetLanguage` · `GAME_LANGUAGE_CHANGED` · `UILocalizedText` 구독 · `_ignoreLanguageChangedEvent` |
+| 언어 변경 이벤트 | `GameLanguage.SetLanguage` · `GAME_LANGUAGE_CHANGED` · `LocalizationContext.RaiseLanguageChanged` · 패키지 `UILocalizedText` · `_ignoreLanguageChangedEvent` |
 
 구조·계약이 바뀌면 이 파일 해당 절만 갱신한다. 부트 그룹에 라벨을 넣거나 빼는 일은 [Architecture_GameApp.md](Architecture_GameApp.md) 변경 가이드를 같이 본다.
 
@@ -186,5 +179,6 @@ GameLanguage.SetLanguage → GAME_LANGUAGE_CHANGED
 - [Architecture_GameApp.md](Architecture_GameApp.md) — `BootLabels`와 `Apply` 호출 순서
 - [Architecture_FrameworkBase.md](Architecture_FrameworkBase.md) — Addressables 폴더 경로·`GameSetting`·`UITextEx`
 - [Architecture_Inspector.md](Architecture_Inspector.md) — 인스펙터 attribute·Editor asmdef
+- [framework-core Architecture_Localization](https://github.com/monet5379/unity-framework-core/blob/main/docs/architecture/Architecture_Localization.md) — `ILocalizationSource` · binding · `LanguageChanged`
 - [`docs/studio/README.md`](../README.md) — 폰트 라벨·`UILocalizedText` 에디터 체크리스트
 - Kit [`AssetsLayout.md`](../../../unity-studio-kit/docs/game/AssetsLayout.md)

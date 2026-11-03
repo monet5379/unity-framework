@@ -2,20 +2,6 @@ using ConditionalLog;
 
 namespace Monet5379
 {
-    public enum LanguageNames
-    {
-        None,
-        English,
-        Korean,
-        SimplifiedChinese,
-        TraditionalChinese,
-        French,
-        German,
-        Italian,
-        Spanish,
-        Japanese,
-    }
-
     public class GameLanguage
     {
         public LanguageNames Name { get; private set; }
@@ -56,6 +42,7 @@ namespace Monet5379
             GamePrefs.SetInt(GamePrefTypes.OPTION_LANGUAGE, (int)newLanguage);
 
             GlobalEvent.Send(GlobalEventType.GAME_LANGUAGE_CHANGED);
+            LocalizationContext.RaiseLanguageChanged();
 
             GameLog.Info(GameLogTags.Setting, $"게임 언어 설정: {Name.ToString()}");
             GameLog.Info(GameLogTags.Font, "언어 변경에 따른 폰트 워밍업 요청됨: {0}", newLanguage.ToString());
