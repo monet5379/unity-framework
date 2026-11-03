@@ -36,11 +36,12 @@ Packages/manifest.json          ← Core·Unity 패키지 pin (버전 정본)
         ├── com.monet5379.framework-core (UPM)
         │       Monet5379.Core.Inspector
         │       Monet5379.Core.Utility        → Core.Inspector · ConditionalLog.Runtime
+        │       Monet5379.Core.Event            → ConditionalLog.Runtime
         │       Monet5379.Core.Inspector.Editor (Editor only → Core.Inspector)
         │
         ▼
 Monet5379.Framework (asmdef)    ← rootNamespace: Monet5379
-        │ references: Monet5379.Core.Utility · Monet5379.Core.Inspector
+        │ references: Monet5379.Core.Utility · Monet5379.Core.Inspector · Monet5379.Core.Event
         │             · AddressableLayout.Runtime · FixedData.Runtime · ConditionalLog.Runtime
         │             · Unity.TextMeshPro · TmpFontPipeline.Runtime · LeanPool · DOTween.dll (precompiled)
         ├── Application/          ← GameApp
@@ -90,7 +91,7 @@ Assets/Addressables/
 | `GameSetting` | `GameApp.Awake`에서 `Initialize()` 한 번. `GameAudio` · `GameLanguage` · `GameVideo`만 `Load()`. 부트·JSON과 무관. 타이틀 플레이 옵션·치트 키는 베이스에 없음 |
 | `ScriptableDataManager` | 런타임 `SoundAsset` 등록·조회(`SoundNames`). `FontRoleCatalog` · `LocalizedTextStyleTable` 등록은 Localization |
 | `AudioManager` | BGM·앰비언스·SFX 재생. `ScriptableDataManager`·`GameSetting.Audio`와 연동 |
-| `GlobalEventSystem` | 전역 이벤트 디스패치 (`GlobalEventType`) |
+| `GlobalEventSystem` | Framework facade → 패키지 `GlobalEventBus<GlobalEventType>` ([framework-core Architecture_Event](https://github.com/monet5379/unity-framework-core/blob/main/docs/architecture/Architecture_Event.md)) |
 | `CollectionEx` | 패키지 `Monet5379.Core.Utility` — `T[]`·`List<>`(인덱스 포함)용 `IsValid`. `AudioManager`·`Deck` 등 |
 | `SoundAssetEx` | `Data/Sound/SoundAssetEx.cs` — `SoundAsset`용 `IsValid` (`SoundNames.None` 제외). 패키지 Utility에는 두지 않음 |
 | `DataConverter` · `BitConvert` | 패키지 Utility `Convert/`. enum·문자열·비트 변환. **`Scripts/Data/`(SO·매니저)와 경로·역할 구분** |

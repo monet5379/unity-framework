@@ -16,8 +16,6 @@ namespace Monet5379
 
         public static readonly LogTag Scene = new LogTag("Scene", "Flow");
 
-        public static readonly LogTag Global = new LogTag("Global", "Event");
-
         public static readonly LogTag Setting = new LogTag("Setting", "Setting");
         public static readonly LogTag Video = new LogTag("Video", "Setting");
         public static readonly LogTag Audio = new LogTag("Audio", "Setting");
