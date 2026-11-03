@@ -6,7 +6,11 @@
 
 | 문서 | 내용 |
 |------|------|
-| [architecture/Architecture_FrameworkBase.md](architecture/Architecture_FrameworkBase.md) | 베이스 asmdef·씬·Addressables 경로·현재 코드 |
+| [architecture/README.md](architecture/README.md) | Architecture 목차 |
+| [architecture/Architecture_FrameworkBase.md](architecture/Architecture_FrameworkBase.md) | asmdef·폴더·pin·Utility·오디오·기기 로컬 설정 |
+| [architecture/Architecture_GameApp.md](architecture/Architecture_GameApp.md) | 부트·씬 전환·로딩 프리로드·부트 실패 |
+| [architecture/Architecture_Localization.md](architecture/Architecture_Localization.md) | JSON 문자열·폰트 라벨·`UILocalizedText` |
+| [architecture/Architecture_Inspector.md](architecture/Architecture_Inspector.md) | 인스펙터 attribute stub · catch-all Editor · `[Button]` |
 
 Optimization·Plan·ADR은 베이스 단계에서 필수가 아니다. 구조 변경이 크거나 성능 회귀를 장기 추적할 때만 [`Documentation.md`](../../unity-studio-kit/docs/game/Documentation.md) 결정 트리에 따라 추가한다.
 
@@ -27,8 +31,8 @@ Optimization·Plan·ADR은 베이스 단계에서 필수가 아니다. 구조 �
 - `Assets/Welcome/` 삭제 (2D 템플릿 잔재, `Unity.2D.Welcome.asmdef` 포함). `ProjectSettings/Packages/com.unity.learn.iet-framework/` 정리 여부 검토
 - `Assets/Project/Editor/Scripts/`에 **`Monet5379.Framework.Editor`** asmdef (`includePlatforms: Editor`, `Monet5379.Framework` 참조). 에디터 전용 C#은 여기에 둔다
 - `Assets/Project/Tests/`에 테스트를 쓸 때 EditMode/PlayMode asmdef 추가
-- **File → Build Settings** 씬 목록: 네 씬 등록·활성 여부와 Play 첫 씬이 `GameSplash`인지 확인. 런타임 전환 순서는 Architecture 흐름 절을 본다
-- Addressables: 부트 `Font_Common` · 지역 `Font_*` 라벨, `Assets/Addressables/Scriptable/FontRoleCatalog.asset` 및 PathMeta 키 `FontRoleCatalog`. 타이포 SO를 쓰면 `LocalizedTextStyleTable` 에셋·PathMeta 등록
+- **File → Build Settings** 씬 목록: 네 씬 등록·활성 여부와 Play 첫 씬이 `GameSplash`인지 확인. 런타임 전환 순서는 [Architecture_GameApp.md](architecture/Architecture_GameApp.md) 흐름 절을 본다
+- Addressables: 부트 `Font_Common` · 지역 `Font_*` 라벨, `Assets/Addressables/Scriptable/FontRoleCatalog.asset` 및 PathMeta 키 `FontRoleCatalog`. 타이포 SO를 쓰면 `LocalizedTextStyleTable` 에셋·PathMeta 등록. 계약은 [Architecture_Localization.md](architecture/Architecture_Localization.md)
 - UI 프리팹: 로컬 문자열·폰트는 `UILocalizedText` + 같은 GameObject의 `TextMeshProUGUI` 배선
 - (나중에) asmdef 이름을 Kit 표준 `Game` 계열로 바꾸면 `AGENTS.md` override 표도 같이 고친다
 
