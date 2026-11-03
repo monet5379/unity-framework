@@ -3,6 +3,8 @@
     "rootNamespace": "Monet5379",
     "references": [
         "AddressableLayout.Runtime",
+        "Monet5379.Core.Inspector",
+        "Monet5379.Core.Utility",
         "FixedData.Runtime",
         "ConditionalLog.Runtime",
         "Unity.TextMeshPro",
