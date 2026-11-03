@@ -15,9 +15,6 @@ namespace Monet5379
         [FormerlySerializedAs("_typography")]
         [SerializeField] private LocalizedTextTypographyBinding _typographyBinding = new();
 
-        [FormerlySerializedAs("_layout")]
-        [SerializeField] private LocalizedTextLayoutBinding _layoutBinding = new();
-
         [FormerlySerializedAs("TextPro")]
         [FormerlySerializedAs("_textPro")]
         [SerializeField] private TextMeshProUGUI _textMeshPro;
@@ -42,8 +39,6 @@ namespace Monet5379
         public LocalizedTextFontBinding Font => _fontBinding;
 
         public LocalizedTextTypographyBinding Typography => _typographyBinding;
-
-        public LocalizedTextLayoutBinding Layout => _layoutBinding;
 
         public string StringKey
         {
@@ -114,7 +109,7 @@ namespace Monet5379
         public void ClearRuntimeText()
         {
             _contentBinding.ClearRuntimeText();
-            ApplyContentAndLayout();
+            ApplyContent();
         }
 
         public void SetRuntimeText(string text)
@@ -125,7 +120,7 @@ namespace Monet5379
             }
 
             _contentBinding.SetRuntimeText(text);
-            ApplyContentAndLayout();
+            ApplyContent();
         }
 
         public void SetStringKey(string stringKey)
@@ -137,7 +132,7 @@ namespace Monet5379
 
             _contentBinding.StringKey = stringKey;
             _contentBinding.ReloadFromTable(GameSetting.Instance.Language.Name);
-            ApplyContentAndLayout();
+            ApplyContent();
         }
 
         public void ResetStringKey()
@@ -149,7 +144,7 @@ namespace Monet5379
 
             _contentBinding.StringKey = string.Empty;
             _contentBinding.ClearRuntimeText();
-            ApplyContentAndLayout();
+            ApplyContent();
         }
 
         public void SetSpritePrefix(string spritePrefix)
@@ -164,7 +159,7 @@ namespace Monet5379
                 return;
             }
 
-            ApplyContentAndLayout();
+            ApplyContent();
         }
 
         public void ClearSpritePrefix()
@@ -175,13 +170,12 @@ namespace Monet5379
             }
 
             _contentBinding.ClearSpriteText();
-            ApplyContentAndLayout();
+            ApplyContent();
         }
 
-        private void ApplyContentAndLayout()
+        private void ApplyContent()
         {
             _contentBinding.WriteTo(_textMeshPro);
-            _layoutBinding.Refresh(_textMeshPro, this);
         }
 
         public void SetDefaultFontSize(float fontSize)
@@ -213,7 +207,7 @@ namespace Monet5379
             _fontBinding.Apply(_textMeshPro, language);
             _typographyBinding.Apply(_textMeshPro, _defaultFontSize, OverrideFontSize, this);
             _contentBinding.ReloadFromTable(language);
-            ApplyContentAndLayout();
+            ApplyContent();
         }
     }
 }

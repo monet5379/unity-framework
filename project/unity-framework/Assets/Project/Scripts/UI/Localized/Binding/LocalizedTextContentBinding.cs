@@ -5,11 +5,11 @@ namespace Monet5379
     [System.Serializable]
     public class LocalizedTextContentBinding
     {
+        [StringTableKey]
         public string StringKey;
 
-        string _content;
-
-        string _spriteContent;
+        private string _content;
+        private string _spriteContent;
 
         public void ClearRuntimeText()
         {

@@ -56,7 +56,7 @@ Assets/Project/Editor/Scripts/Inspector/
 | `FrameworkInspectorBase` | UI Toolkit 인스펙터 베이스. `InspectorLayoutBuilder.Build` 후 root 반환 |
 | `MonoBehaviourInspector` · `ScriptableObjectInspector` | 더 구체적인 `CustomEditor`가 없을 때 catch-all 적용 (`true` = derived types 포함) |
 | `ButtonDrawer` | 대상 타입에 `[Button]`이 있으면 root 하단 Foldout에 버튼 추가. 다른 Editor에서 `Append` 재사용 |
-| `InspectorLayoutBuilder` | `m_Script` 비활성 표시 → 최상위 `SerializedProperty` 순회 · attribute 반영 · `root.Bind` |
+| `InspectorLayoutBuilder` | `m_Script` 비활성 표시 → 최상위 `SerializedProperty` 순회 · attribute 반영 · 조건 attribute가 있는 중첩 클래스는 자식까지 전개 · `root.Bind` |
 | `FieldAttributeCache` | 타입 계층의 instance 필드 ↔ property 이름별 attribute 메타 캐시 |
 | `InspectorConditionEvaluator` | ShowIf / EnableIf / DisableIf 평가 (`@` 멤버 표현식 미지원) |
 | `InspectorGuiColorUtility` | `GUIColorAttribute.GetColor` 인스턴스 메서드 → 필드 배경색 |
@@ -100,6 +100,7 @@ Assets/Project/Editor/Scripts/Inspector/
    a. m_Script (비활성)
    b. 최상위 property 수집 · FieldAttributeCache · SortOrder/선언 순 정렬
    c. FoldoutGroup 경로별 Foldout · Title/InfoBox · PropertyField
+      (중첩 [Serializable] 타입에 조건 attribute가 있으면 Foldout + 자식별 c·d 재귀)
    d. ShowIf/EnableIf/DisableIf/ReadOnly 바인딩 (TrackSerializedObjectValue)
    e. ButtonDrawer.Append — [Button] Foldout
 4. serializedObject.ApplyModifiedProperties는 Unity 기본 PropertyField 경로
@@ -115,6 +116,7 @@ Assets/Project/Editor/Scripts/Inspector/
 - **Runtime attribute:** stub은 **런타임 동작 없음**. `[Button]`은 Editor에서만 invoke된다.
 - **Catch-all 범위:** `[CustomEditor(typeof(MonoBehaviour), true)]`는 프로젝트 전 MonoBehaviour에 영향한다. Unity 기본 인스펙터 대신 UI Toolkit 파이프라인이 적용된다.
 - **조건식:** `InspectorConditionEvaluator`는 멤버 이름 문자열만 본다. `@` 로 시작하는 Odin 스타일 표현식은 **평가하지 않고** ShowIf 쪽은 visible true로 취급한다.
+- **중첩 클래스:** `[Serializable]` 필드 타입 안에 `ShowIf`·`EnableIf`·`DisableIf`·`ReadOnly`가 하나라도 있을 때만 전개한다. 이때 조건 멤버는 **같은 중첩 객체의 형제 serialized 필드**로 찾는다(프로퍼티·대상 객체 멤버로 fallback 없음). 배열·List 원소와 `FoldoutGroup`은 전개 대상이 아니다. `InfoBox` VisibleIf·메시지 멤버와 `GUIColor`는 최상위 대상 객체 기준이라 중첩 필드에 쓰지 않는다.
 - **InfoBox 메시지:** `@member` · `$member` 접두는 **메시지 문자열** 치환용(필드/프로퍼티 `ToString()`).
 - **Foldout 상태:** `viewDataKey` 접두 `Monet5379.InspectorLayout.Foldout.` · 버튼 Foldout `Monet5379.ButtonDrawer.Foldout` — 에디터 세션 간 접기 상태 유지.
 - **ReadOnly 이름 충돌:** `Monet5379.ReadOnlyAttribute` stub을 쓴다. `UnityEngine.ReadOnlyAttribute`와 같은 파일에서 혼용하지 않는다.

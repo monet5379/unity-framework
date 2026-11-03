@@ -51,16 +51,26 @@ namespace Monet5379.Inspectors.Internal
             {
                 PropertyDrawEntry entry = entries[i];
                 VisualElement groupContainer = ResolveGroupContainer(root, targetType, entry.Meta, foldouts);
-                VisualElement entryRoot = new();
-                groupContainer.Add(entryRoot);
-
-                DrawDecorations(entryRoot, entry, serializedObject, context);
-                PropertyFieldDrawResult drawResult = DrawPropertyField(entryRoot, entry, serializedObject, context);
-                BindEntryConditions(entryRoot, drawResult, entry, serializedObject, context);
+                DrawEntry(groupContainer, entry, serializedObject, context, string.Empty);
             }
 
             root.Bind(serializedObject);
             ButtonDrawer.Append(root, editor);
+        }
+
+        private static void DrawEntry(
+            VisualElement container,
+            PropertyDrawEntry entry,
+            SerializedObject serializedObject,
+            Object context,
+            string conditionPathPrefix)
+        {
+            VisualElement entryRoot = new();
+            container.Add(entryRoot);
+
+            DrawDecorations(entryRoot, entry, serializedObject, context);
+            PropertyFieldDrawResult drawResult = DrawPropertyField(entryRoot, entry, serializedObject, context);
+            BindEntryConditions(entryRoot, drawResult, entry, serializedObject, context, conditionPathPrefix);
         }
 
         private static void DrawScriptReference(VisualElement root, SerializedObject serializedObject)
@@ -340,13 +350,13 @@ namespace Monet5379.Inspectors.Internal
 
         private sealed class PropertyFieldDrawResult
         {
-            public PropertyFieldDrawResult(PropertyField propertyField, VisualElement colorTarget)
+            public PropertyFieldDrawResult(VisualElement field, VisualElement colorTarget)
             {
-                PropertyField = propertyField;
+                Field = field;
                 ColorTarget = colorTarget;
             }
 
-            public PropertyField PropertyField { get; }
+            public VisualElement Field { get; }
 
             public VisualElement ColorTarget { get; }
         }
@@ -366,8 +376,11 @@ namespace Monet5379.Inspectors.Internal
             FieldAttributeMeta meta = entry.Meta;
             string label = meta?.LabelText != null ? meta.LabelText.Text : property.displayName;
 
-            PropertyField propertyField = new(property, label);
-            VisualElement fieldRow = propertyField;
+            Type nestedType = GetExpandableNestedType(property, meta);
+            VisualElement field = nestedType != null
+                ? CreateNestedFoldout(property, label, nestedType, serializedObject, context)
+                : new PropertyField(property, label);
+            VisualElement fieldRow = field;
 
             if (meta?.SuffixLabel != null && !string.IsNullOrEmpty(meta.SuffixLabel.Label))
             {
@@ -380,8 +393,8 @@ namespace Monet5379.Inspectors.Internal
                     },
                 };
 
-                propertyField.style.flexGrow = 1f;
-                row.Add(propertyField);
+                field.style.flexGrow = 1f;
+                row.Add(field);
 
                 Label suffix = new(meta.SuffixLabel.Label)
                 {
@@ -413,7 +426,55 @@ namespace Monet5379.Inspectors.Internal
             }
 
             container.Add(colorTarget);
-            return new PropertyFieldDrawResult(propertyField, colorTarget);
+            return new PropertyFieldDrawResult(field, colorTarget);
+        }
+
+        private static Type GetExpandableNestedType(SerializedProperty property, FieldAttributeMeta meta)
+        {
+            if (meta == null || property.propertyType != SerializedPropertyType.Generic || property.isArray)
+            {
+                return null;
+            }
+
+            Type fieldType = meta.Field.FieldType;
+            return FieldAttributeCache.HasConditions(fieldType) ? fieldType : null;
+        }
+
+        private static Foldout CreateNestedFoldout(
+            SerializedProperty property,
+            string label,
+            Type nestedType,
+            SerializedObject serializedObject,
+            Object context)
+        {
+            Foldout foldout = new()
+            {
+                text = label,
+                value = property.isExpanded,
+            };
+            foldout.RegisterValueChangedCallback(evt =>
+            {
+                if (evt.target == foldout)
+                {
+                    property.isExpanded = evt.newValue;
+                }
+            });
+
+            string childPathPrefix = property.propertyPath + ".";
+            SerializedProperty child = property.Copy();
+            SerializedProperty end = property.GetEndProperty();
+            bool enterChildren = true;
+            int iteratorIndex = 0;
+
+            while (child.NextVisible(enterChildren) && !SerializedProperty.EqualContents(child, end))
+            {
+                enterChildren = false;
+                FieldAttributeMeta childMeta = FieldAttributeCache.Get(nestedType, child.name);
+                PropertyDrawEntry childEntry = new(child.Copy(), childMeta, iteratorIndex++);
+                DrawEntry(foldout, childEntry, serializedObject, context, childPathPrefix);
+            }
+
+            return foldout;
         }
 
         private static void BindEntryConditions(
@@ -421,27 +482,22 @@ namespace Monet5379.Inspectors.Internal
             PropertyFieldDrawResult drawResult,
             PropertyDrawEntry entry,
             SerializedObject serializedObject,
-            Object context)
+            Object context,
+            string conditionPathPrefix)
         {
-            if (entryRoot == null || drawResult?.PropertyField == null)
+            if (entryRoot == null || drawResult?.Field == null)
             {
                 return;
             }
 
             FieldAttributeMeta meta = entry.Meta;
-            if (meta == null)
+            if (meta == null || !meta.HasConditions)
             {
                 return;
             }
 
             bool hasShowIf = meta.ShowIf.Length > 0;
-            bool hasEnableIf = meta.EnableIf.Length > 0;
-            bool hasDisableIf = meta.DisableIf.Length > 0;
             bool isReadOnly = meta.ReadOnly != null;
-            if (!hasShowIf && !hasEnableIf && !hasDisableIf && !isReadOnly)
-            {
-                return;
-            }
 
             void Refresh()
             {
@@ -452,6 +508,7 @@ namespace Monet5379.Inspectors.Internal
                     bool visible = InspectorConditionEvaluator.EvaluateShowIf(
                         serializedObject,
                         context,
+                        conditionPathPrefix,
                         meta.ShowIf);
                     entryRoot.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
                     if (!visible)
@@ -463,8 +520,13 @@ namespace Monet5379.Inspectors.Internal
                 bool enabled = InspectorConditionEvaluator.EvaluateEnableIf(
                     serializedObject,
                     context,
+                    conditionPathPrefix,
                     meta.EnableIf);
-                if (InspectorConditionEvaluator.EvaluateDisableIf(serializedObject, context, meta.DisableIf))
+                if (InspectorConditionEvaluator.EvaluateDisableIf(
+                        serializedObject,
+                        context,
+                        conditionPathPrefix,
+                        meta.DisableIf))
                 {
                     enabled = false;
                 }
@@ -474,7 +536,7 @@ namespace Monet5379.Inspectors.Internal
                     enabled = false;
                 }
 
-                drawResult.PropertyField.SetEnabled(enabled);
+                drawResult.Field.SetEnabled(enabled);
             }
 
             Refresh();

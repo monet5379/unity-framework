@@ -17,15 +17,22 @@ namespace Monet5379.Inspectors.Internal
         public static bool EvaluateShowIf(
             SerializedObject serializedObject,
             Object context,
+            string propertyPathPrefix,
             ShowIfAttribute[] attributes)
         {
             return EvaluateAll(attributes, (attribute) =>
-                EvaluateMemberCondition(serializedObject, context, attribute.MemberName, attribute.Value));
+                EvaluateMemberCondition(
+                    serializedObject,
+                    context,
+                    propertyPathPrefix,
+                    attribute.MemberName,
+                    attribute.Value));
         }
 
         public static bool EvaluateEnableIf(
             SerializedObject serializedObject,
             Object context,
+            string propertyPathPrefix,
             EnableIfAttribute[] attributes)
         {
             if (attributes == null || attributes.Length == 0)
@@ -34,12 +41,18 @@ namespace Monet5379.Inspectors.Internal
             }
 
             return EvaluateAll(attributes, (attribute) =>
-                EvaluateMemberCondition(serializedObject, context, attribute.MemberName, attribute.Value));
+                EvaluateMemberCondition(
+                    serializedObject,
+                    context,
+                    propertyPathPrefix,
+                    attribute.MemberName,
+                    attribute.Value));
         }
 
         public static bool EvaluateDisableIf(
             SerializedObject serializedObject,
             Object context,
+            string propertyPathPrefix,
             DisableIfAttribute[] attributes)
         {
             if (attributes == null || attributes.Length == 0)
@@ -50,7 +63,12 @@ namespace Monet5379.Inspectors.Internal
             for (int i = 0; i < attributes.Length; i++)
             {
                 DisableIfAttribute attribute = attributes[i];
-                if (EvaluateMemberCondition(serializedObject, context, attribute.MemberName, attribute.Value))
+                if (EvaluateMemberCondition(
+                        serializedObject,
+                        context,
+                        propertyPathPrefix,
+                        attribute.MemberName,
+                        attribute.Value))
                 {
                     return true;
                 }
@@ -80,6 +98,7 @@ namespace Monet5379.Inspectors.Internal
         public static bool EvaluateMemberCondition(
             SerializedObject serializedObject,
             Object context,
+            string propertyPathPrefix,
             string memberName,
             object expectedValue)
         {
@@ -88,7 +107,7 @@ namespace Monet5379.Inspectors.Internal
                 return true;
             }
 
-            object memberValue = GetConditionMemberValue(serializedObject, context, memberName);
+            object memberValue = GetConditionMemberValue(serializedObject, context, propertyPathPrefix, memberName);
             if (expectedValue == null)
             {
                 return IsTruthy(memberValue);
@@ -97,15 +116,24 @@ namespace Monet5379.Inspectors.Internal
             return ValuesEqual(memberValue, expectedValue);
         }
 
-        private static object GetConditionMemberValue(SerializedObject serializedObject, Object context, string memberName)
+        private static object GetConditionMemberValue(
+            SerializedObject serializedObject,
+            Object context,
+            string propertyPathPrefix,
+            string memberName)
         {
             if (serializedObject != null)
             {
-                SerializedProperty property = serializedObject.FindProperty(memberName);
+                SerializedProperty property = serializedObject.FindProperty(propertyPathPrefix + memberName);
                 if (property != null)
                 {
                     return ReadSerializedPropertyValue(property);
                 }
+            }
+
+            if (!string.IsNullOrEmpty(propertyPathPrefix))
+            {
+                return null;
             }
 
             return GetInstanceMemberValue(context, memberName);

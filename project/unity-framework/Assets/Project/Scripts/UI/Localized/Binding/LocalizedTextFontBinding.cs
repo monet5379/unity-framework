@@ -1,7 +1,6 @@
 using ConditionalLog;
-using TMPro;
 using TmpFontPipeline;
-using UnityEngine;
+using TMPro;
 
 namespace Monet5379
 {
@@ -16,13 +15,15 @@ namespace Monet5379
 
         public bool UseCustomLanguage;
 
+        [ShowIf("UseCustomLanguage")]
         public LanguageNames CustomLanguage;
 
+        [ShowIf("UseCustomLanguage")]
         public string CustomLanguageString;
 
-        bool _customLanguageLabelHeld;
+        private bool _customLanguageLabelHeld;
 
-        LanguageNames _heldCustomLanguageLabel;
+        private LanguageNames _heldCustomLanguageLabel;
 
         public void OnEnabled()
         {
@@ -106,7 +107,7 @@ namespace Monet5379
             }
         }
 
-        void TryAcquireCustomLanguageLabel()
+        private void TryAcquireCustomLanguageLabel()
         {
             if (!UseCustomLanguage || CustomLanguage == LanguageNames.None)
             {
@@ -130,7 +131,7 @@ namespace Monet5379
             _heldCustomLanguageLabel = CustomLanguage;
         }
 
-        void TryReleaseCustomLanguageLabel()
+        private void TryReleaseCustomLanguageLabel()
         {
             if (!_customLanguageLabelHeld)
             {

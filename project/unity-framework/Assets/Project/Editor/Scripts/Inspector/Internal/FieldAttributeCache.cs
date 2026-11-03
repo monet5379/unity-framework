@@ -61,6 +61,9 @@ namespace Monet5379.Inspectors.Internal
         public GUIColorAttribute GuiColor { get; }
 
         public int SortOrder => FoldoutGroup?.Order ?? 0;
+
+        public bool HasConditions =>
+            ShowIf.Length > 0 || EnableIf.Length > 0 || DisableIf.Length > 0 || ReadOnly != null;
     }
 
     internal static class FieldAttributeCache
@@ -77,14 +80,37 @@ namespace Monet5379.Inspectors.Internal
                 return null;
             }
 
+            GetMap(type).TryGetValue(fieldName, out FieldAttributeMeta meta);
+            return meta;
+        }
+
+        public static bool HasConditions(Type type)
+        {
+            if (type == null)
+            {
+                return false;
+            }
+
+            foreach (FieldAttributeMeta meta in GetMap(type).Values)
+            {
+                if (meta.HasConditions)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static Dictionary<string, FieldAttributeMeta> GetMap(Type type)
+        {
             if (!_cache.TryGetValue(type, out Dictionary<string, FieldAttributeMeta> map))
             {
                 map = Build(type);
                 _cache[type] = map;
             }
 
-            map.TryGetValue(fieldName, out FieldAttributeMeta meta);
-            return meta;
+            return map;
         }
 
         private static Dictionary<string, FieldAttributeMeta> Build(Type type)

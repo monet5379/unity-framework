@@ -1,10 +1,9 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.Events;
 
 namespace Monet5379
 {
-    public class XBehaviour : MonoBehaviour
+    public abstract class XBehaviour : MonoBehaviour
     {
         private bool _isDestroyed;
 
@@ -24,16 +23,21 @@ namespace Monet5379
                 return gameObject.activeInHierarchy;
             }
         }
-        
+
+        [FoldoutGroup("Buttons", 999)]
+        [Button("Auto Get Components", ButtonSizes.Medium)]
         public virtual void AutoGetComponents()
         {
         }
 
+        [FoldoutGroup("Buttons", 999)]
+        [Button("Auto Setting", ButtonSizes.Medium)]
         public virtual void AutoSetting()
         {
         }
 
 #if UNITY_EDITOR
+
         public void SetGameObjectName(string name)
         {
             if (this)
@@ -41,6 +45,7 @@ namespace Monet5379
                 gameObject.name = name;
             }
         }
+
 #endif
 
         private void Start()
