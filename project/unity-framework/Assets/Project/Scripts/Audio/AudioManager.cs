@@ -484,7 +484,7 @@ namespace Monet5379
             return null;
         }
 
-        public AudioObject PlayDonDestoryedSFXOneShotUnscaled(SoundAsset asset, Vector3 position)
+        public AudioObject PlayDonDestroyedSFXOneShotUnscaled(SoundAsset asset, Vector3 position)
         {
             AudioObject audioObject = PlaySFXOneShot(asset, position, AudioTimeType.Unscaled);
             if (audioObject != null)
@@ -495,7 +495,7 @@ namespace Monet5379
             return audioObject;
         }
 
-        public AudioObject PlayDonDestoryedSFXOneShotScaled(SoundAsset asset, Vector3 position)
+        public AudioObject PlayDonDestroyedSFXOneShotScaled(SoundAsset asset, Vector3 position)
         {
             AudioObject audioObject = PlaySFXOneShot(asset, position, AudioTimeType.Scaled);
             if (audioObject != null)

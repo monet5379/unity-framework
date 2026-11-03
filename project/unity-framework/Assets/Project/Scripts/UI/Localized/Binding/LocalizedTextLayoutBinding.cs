@@ -1,7 +1,6 @@
 using ConditionalLog;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace Monet5379
@@ -9,10 +8,8 @@ namespace Monet5379
     [System.Serializable]
     public class LocalizedTextLayoutBinding
     {
-        [FormerlySerializedAs("SizeToTextLenthX")]
         public bool SizeToTextLengthX;
 
-        [FormerlySerializedAs("SizeToTextLenthY")]
         public bool SizeToTextLengthY;
 
         LayoutElement _layoutElement;
@@ -41,7 +38,7 @@ namespace Monet5379
             {
                 GameLog.Warning(
                     GameLogTags.Font,
-                    "[UILocalizedText] TextPro 또는 font가 null입니다. ({0})",
+                    "[UILocalizedText] TextMeshPro 또는 폰트가 null입니다. ({0})",
                     owner.GetHierarchyName());
                 return;
             }
@@ -63,7 +60,7 @@ namespace Monet5379
             {
                 GameLog.Warning(
                     GameLogTags.Font,
-                    "[UILocalizedText] TextPro 또는 font가 null입니다. ({0})",
+                    "[UILocalizedText] TextMeshPro 또는 폰트가 null입니다. ({0})",
                     owner.GetHierarchyName());
                 return;
             }

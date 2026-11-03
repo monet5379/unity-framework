@@ -68,13 +68,13 @@ namespace Monet5379
         {
             if (ApplyFontFromPipeline && string.IsNullOrEmpty(PipelineRoleString))
             {
-                GameLog.Warning("PipelineRole 스트링이 비어 있습니다: {0}", hierarchyPath);
+                GameLog.Warning("PipelineRole 문자열이 비어 있습니다: {0}", hierarchyPath);
             }
 
             if (CustomLanguage != LanguageNames.None && string.IsNullOrEmpty(CustomLanguageString))
             {
                 GameLog.Warning(
-                    "{0} 커스텀 언어의 스트링이 설정되지 않았습니다: {1}",
+                    "{0} 커스텀 언어의 문자열이 설정되지 않았습니다: {1}",
                     CustomLanguage,
                     hierarchyPath);
             }

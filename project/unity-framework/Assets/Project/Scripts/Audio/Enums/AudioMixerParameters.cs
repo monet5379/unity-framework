@@ -6,7 +6,7 @@
 
         MusicVolume,
 
-        AbienceVolume,
+        AmbienceVolume,
 
         SFXVolume,
     }

@@ -21,8 +21,8 @@ namespace Monet5379
         private const float SOUND_EFFECT_VOLUME_SCALE_LOWER_BOUND = 0.75f;
 
         public AudioTypes Type { get; set; }
-        
-        [SerializeField] 
+
+        [SerializeField]
         private AudioSource _audioSource;
 
         private SoundAsset _asset;

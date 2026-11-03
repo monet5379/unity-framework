@@ -6,50 +6,59 @@ namespace Monet5379
 {
     public partial class UILocalizedText : XBehaviour
     {
-        [SerializeField] private LocalizedTextContentBinding _content = new();
-        [SerializeField] private LocalizedTextFontBinding _font = new();
-        [SerializeField] private LocalizedTextTypographyBinding _typography = new();
-        [SerializeField] private LocalizedTextLayoutBinding _layout = new();
+        [FormerlySerializedAs("_content")]
+        [SerializeField] private LocalizedTextContentBinding _contentBinding = new();
+
+        [FormerlySerializedAs("_font")]
+        [SerializeField] private LocalizedTextFontBinding _fontBinding = new();
+
+        [FormerlySerializedAs("_typography")]
+        [SerializeField] private LocalizedTextTypographyBinding _typographyBinding = new();
+
+        [FormerlySerializedAs("_layout")]
+        [SerializeField] private LocalizedTextLayoutBinding _layoutBinding = new();
 
         [FormerlySerializedAs("TextPro")]
-        [SerializeField] private TextMeshProUGUI _textPro;
+        [FormerlySerializedAs("_textPro")]
+        [SerializeField] private TextMeshProUGUI _textMeshPro;
 
         [FormerlySerializedAs("IsBlockRefreshOnGlobalEvent")]
-        [SerializeField] private bool _isBlockRefreshOnGlobalEvent;
+        [FormerlySerializedAs("_isBlockRefreshOnGlobalEvent")]
+        [SerializeField] private bool _ignoreLanguageChangedEvent;
 
-        public float CustomFontSize { get; set; }
+        public float OverrideFontSize { get; set; }
 
-        private LanguageNames _languageName;
+        private LanguageNames _lastAppliedLanguage;
         private float _defaultFontSize;
 
-        public TextMeshProUGUI TextPro => _textPro;
+        public TextMeshProUGUI TextMeshPro => _textMeshPro;
 
-        public Color DefaultTextColor { get; private set; }
+        public Color InitialTextColor { get; private set; }
 
-        public int FontSize => _textPro != null ? (int)_textPro.fontSize : 0;
+        public int DisplayedFontSize => _textMeshPro != null ? (int)_textMeshPro.fontSize : 0;
 
-        public LocalizedTextContentBinding Content => _content;
+        public LocalizedTextContentBinding Content => _contentBinding;
 
-        public LocalizedTextFontBinding Font => _font;
+        public LocalizedTextFontBinding Font => _fontBinding;
 
-        public LocalizedTextTypographyBinding Typography => _typography;
+        public LocalizedTextTypographyBinding Typography => _typographyBinding;
 
-        public LocalizedTextLayoutBinding Layout => _layout;
+        public LocalizedTextLayoutBinding Layout => _layoutBinding;
 
         public string StringKey
         {
-            get => _content.StringKey;
-            set => _content.StringKey = value;
+            get => _contentBinding.StringKey;
+            set => _contentBinding.StringKey = value;
         }
 
         protected void Awake()
         {
-            AssignTextComponents();
+            EnsureTextMeshProAssigned();
 
-            if (_textPro != null)
+            if (_textMeshPro != null)
             {
-                DefaultTextColor = _textPro.color;
-                _defaultFontSize = _textPro.fontSize;
+                InitialTextColor = _textMeshPro.color;
+                _defaultFontSize = _textMeshPro.fontSize;
             }
         }
 
@@ -67,7 +76,7 @@ namespace Monet5379
 
         private void OnGameLanguageChanged()
         {
-            if (_isBlockRefreshOnGlobalEvent)
+            if (_ignoreLanguageChangedEvent)
             {
                 return;
             }
@@ -77,7 +86,7 @@ namespace Monet5379
 
         protected override void OnEnabled()
         {
-            _font.OnEnabled();
+            _fontBinding.OnEnabled();
 
             base.OnEnabled();
 
@@ -86,93 +95,93 @@ namespace Monet5379
 
         protected override void OnDisabled()
         {
-            _font.OnDisabled();
+            _fontBinding.OnDisabled();
             base.OnDisabled();
         }
 
         private void RefreshIfLanguageChanged()
         {
             LanguageNames current = GameSetting.Instance.Language.Name;
-            if (_languageName == current)
+            if (_lastAppliedLanguage == current)
             {
                 return;
             }
 
-            _languageName = current;
-            Refresh(current);
+            _lastAppliedLanguage = current;
+            RefreshForLanguage(current);
         }
 
-        public void ResetText()
+        public void ClearRuntimeText()
         {
-            _content.ClearRuntimeText();
-            PushContentAndLayout();
+            _contentBinding.ClearRuntimeText();
+            ApplyContentAndLayout();
         }
 
-        public void SetText(string content)
+        public void SetRuntimeText(string text)
         {
-            if (_textPro == null)
+            if (_textMeshPro == null)
             {
                 return;
             }
 
-            _content.SetRuntimeText(content);
-            PushContentAndLayout();
+            _contentBinding.SetRuntimeText(text);
+            ApplyContentAndLayout();
         }
 
         public void SetStringKey(string stringKey)
         {
-            if (_content.StringKey == stringKey)
+            if (_contentBinding.StringKey == stringKey)
             {
                 return;
             }
 
-            _content.StringKey = stringKey;
-            _content.ReloadFromTable(GameSetting.Instance.Language.Name);
-            PushContentAndLayout();
+            _contentBinding.StringKey = stringKey;
+            _contentBinding.ReloadFromTable(GameSetting.Instance.Language.Name);
+            ApplyContentAndLayout();
         }
 
         public void ResetStringKey()
         {
-            if (string.IsNullOrEmpty(_content.StringKey))
+            if (string.IsNullOrEmpty(_contentBinding.StringKey))
             {
                 return;
             }
 
-            _content.StringKey = string.Empty;
-            _content.ClearRuntimeText();
-            PushContentAndLayout();
+            _contentBinding.StringKey = string.Empty;
+            _contentBinding.ClearRuntimeText();
+            ApplyContentAndLayout();
         }
 
-        public void SetSpriteText(string spriteContent)
+        public void SetSpritePrefix(string spritePrefix)
         {
-            if (_textPro == null)
+            if (_textMeshPro == null)
             {
                 return;
             }
 
-            if (!_content.TrySetSpriteText(spriteContent))
+            if (!_contentBinding.TrySetSpriteText(spritePrefix))
             {
                 return;
             }
 
-            PushContentAndLayout();
+            ApplyContentAndLayout();
         }
 
-        public void ResetSpriteText()
+        public void ClearSpritePrefix()
         {
-            if (_textPro == null || !_content.HasSpriteContent())
+            if (_textMeshPro == null || !_contentBinding.HasSpriteContent())
             {
                 return;
             }
 
-            _content.ClearSpriteText();
-            PushContentAndLayout();
+            _contentBinding.ClearSpriteText();
+            ApplyContentAndLayout();
         }
 
-        private void PushContentAndLayout()
+        private void ApplyContentAndLayout()
         {
-            _content.WriteTo(_textPro);
-            _layout.Refresh(_textPro, this);
+            _contentBinding.WriteTo(_textMeshPro);
+            _layoutBinding.Refresh(_textMeshPro, this);
         }
 
         public void SetDefaultFontSize(float fontSize)
@@ -183,28 +192,28 @@ namespace Monet5379
 
         public void ApplyTypography()
         {
-            _typography.Apply(_textPro, _defaultFontSize, CustomFontSize, this);
+            _typographyBinding.Apply(_textMeshPro, _defaultFontSize, OverrideFontSize, this);
         }
 
-        public void ResetTextColor()
+        public void RestoreInitialTextColor()
         {
-            if (_textPro != null)
+            if (_textMeshPro != null)
             {
-                _textPro.color = DefaultTextColor;
+                _textMeshPro.color = InitialTextColor;
             }
         }
 
-        public void Refresh(LanguageNames languageName)
+        public void RefreshForLanguage(LanguageNames language)
         {
-            if (_textPro == null)
+            if (_textMeshPro == null)
             {
                 return;
             }
 
-            _font.Apply(_textPro, languageName);
-            _typography.Apply(_textPro, _defaultFontSize, CustomFontSize, this);
-            _content.ReloadFromTable(languageName);
-            PushContentAndLayout();
+            _fontBinding.Apply(_textMeshPro, language);
+            _typographyBinding.Apply(_textMeshPro, _defaultFontSize, OverrideFontSize, this);
+            _contentBinding.ReloadFromTable(language);
+            ApplyContentAndLayout();
         }
     }
 }

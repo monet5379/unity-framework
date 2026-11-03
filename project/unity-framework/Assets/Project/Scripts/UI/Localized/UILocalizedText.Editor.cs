@@ -7,14 +7,14 @@ namespace Monet5379
         public override void AutoGetComponents()
         {
             base.AutoGetComponents();
-            AssignTextComponents();
+            EnsureTextMeshProAssigned();
         }
 
-        private void AssignTextComponents()
+        private void EnsureTextMeshProAssigned()
         {
-            if (_textPro == null)
+            if (_textMeshPro == null)
             {
-                _textPro = GetComponent<TextMeshProUGUI>();
+                _textMeshPro = GetComponent<TextMeshProUGUI>();
             }
         }
 

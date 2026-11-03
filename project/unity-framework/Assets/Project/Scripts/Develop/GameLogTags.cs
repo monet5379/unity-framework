@@ -5,7 +5,7 @@ namespace Monet5379
     [LogTagCatalog]
     public static class GameLogTags
     {
-        public static readonly LogTag Addressables = new LogTag("Addressables", "Assets");
+        public static readonly LogTag Addressable = new LogTag("Addressable", "Assets");
         public static readonly LogTag Resource = new LogTag("Resource", "Assets");
         public static readonly LogTag Font = new LogTag("Font", "Assets");
 

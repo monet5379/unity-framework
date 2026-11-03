@@ -1,7 +1,6 @@
 using ConditionalLog;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace Monet5379
 {
@@ -12,7 +11,6 @@ namespace Monet5379
 
         public string TextUsageString;
 
-        [FormerlySerializedAs("CustomAddtionalFontSize")]
         public int CustomAdditionalFontSize;
 
         public void Apply(TextMeshProUGUI text, float defaultFontSize, float customFontSizeOverride, Component owner)
@@ -76,7 +74,7 @@ namespace Monet5379
             if (TextUsage != LocalizedTextUsage.None && string.IsNullOrEmpty(TextUsageString))
             {
                 GameLog.Warning(
-                    "{0} TextUsage 스트링이 설정되지 않았습니다: {1}",
+                    "{0} TextUsage 문자열이 설정되지 않았습니다: {1}",
                     TextUsage,
                     hierarchyPath);
             }
