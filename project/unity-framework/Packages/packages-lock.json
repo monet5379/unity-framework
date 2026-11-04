@@ -26,13 +26,13 @@
       "hash": "0414e5fef14765e42d1a21a84591947304efba7e"
     },
     "com.monet5379.framework-core": {
-      "version": "https://github.com/monet5379/unity-framework-core.git?path=/Packages/com.monet5379.framework-core#v0.3.2",
+      "version": "https://github.com/monet5379/unity-framework-core.git?path=/Packages/com.monet5379.framework-core#v0.3.3",
       "depth": 0,
       "source": "git",
       "dependencies": {
         "com.unity.ugui": "2.0.0"
       },
-      "hash": "e51ecf8078644aa44dae8253be4deb5e27119837"
+      "hash": "2ffebbd7c79e2fdea90e997c3a5b53b54c207799"
     },
     "com.monet5379.save-layout": {
       "version": "https://github.com/monet5379/unity-save-layout.git?path=/Packages/com.monet5379.save-layout#v0.1.0",
