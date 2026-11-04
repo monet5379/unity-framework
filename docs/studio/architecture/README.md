@@ -10,8 +10,9 @@ unity-framework 베이스의 **현재** 구조·경계·흐름·불변조건이�
 | [Architecture_GameApp.md](Architecture_GameApp.md) | 부트·씬 전환·로딩 프리로드·부트 실패 |
 | [Architecture_Localization.md](Architecture_Localization.md) | JSON 문자열 시트·폰트 라벨·`UILocalizedText` |
 | [Architecture_Inspector.md](Architecture_Inspector.md) | 베이스 StringTableKey · [framework-core Inspector 정본](https://github.com/monet5379/unity-framework-core/blob/main/docs/architecture/Architecture_Inspector.md) 링크 |
+| [Architecture_DeveloperGui.md](Architecture_DeveloperGui.md) | Editor·Development Build IMGUI 디버그 창 · 패널 등록 |
 
-오디오·`GamePrefs`·`GameSetting`은 FrameworkBase에 둔다. Odin-compat catch-all·장르 중립 Utility는 `com.monet5379.framework-core` UPM 문서가 정본이다. 에디터에서 사람이 하는 배선은 [docs/studio/README.md](../README.md) 체크리스트를 본다.
+오디오·`GamePrefs`·`GameSetting`은 FrameworkBase에 둔다. Developer GUI는 [Architecture_DeveloperGui.md](Architecture_DeveloperGui.md)가 정본이다. Odin-compat catch-all·장르 중립 Utility는 `com.monet5379.framework-core` UPM 문서가 정본이다. 에디터에서 사람이 하는 배선은 [docs/studio/README.md](../README.md) 체크리스트를 본다.
 
 ## 관련 링크
 

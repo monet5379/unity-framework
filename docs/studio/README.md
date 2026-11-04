@@ -11,6 +11,7 @@
 | [architecture/Architecture_GameApp.md](architecture/Architecture_GameApp.md) | 부트·씬 전환·로딩 프리로드·부트 실패 |
 | [architecture/Architecture_Localization.md](architecture/Architecture_Localization.md) | JSON 문자열·폰트 라벨·`UILocalizedText` |
 | [architecture/Architecture_Inspector.md](architecture/Architecture_Inspector.md) | 인스펙터 attribute stub · catch-all Editor · `[Button]` |
+| [architecture/Architecture_DeveloperGui.md](architecture/Architecture_DeveloperGui.md) | Editor·Development Build 디버그 창 · 패널 등록 |
 
 Optimization·Plan·ADR은 베이스 단계에서 필수가 아니다. 구조 변경이 크거나 성능 회귀를 장기 추적할 때만 [`Documentation.md`](../../unity-studio-kit/docs/game/Documentation.md) 결정 트리에 따라 추가한다.
 

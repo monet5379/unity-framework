@@ -69,7 +69,8 @@ Monet5379.Framework (asmdef)    ← rootNamespace: Monet5379
         ├── Utility/
         │       Extension/          UITextEx only (DOTween·TMP; 나머지 Utility → framework-core)
         └── Develop/
-                └── GameLogTags   ← [LogTagCatalog] static tags
+                ├── GameLogTags   ← [LogTagCatalog] static tags
+                └── DeveloperGui/ ← [Architecture_DeveloperGui.md](Architecture_DeveloperGui.md)
 
 Assets/Project/
 ├── Scripts/          ← Monet5379.Framework
@@ -101,6 +102,7 @@ Assets/Addressables/
 | `XBehaviour` | 패키지 Utility. `MonoBehaviour` 베이스 · 전역 이벤트 · `[FoldoutGroup]`/`[Button]` attribute |
 | `InfiniteLoopDetector` | 패키지 Utility. 에디터 `#if UNITY_EDITOR` 루프 감지 |
 | `UITextEx` | `Utility/Extension/UITextEx.cs` — DOTween·TMP 결합. 프리팹·로컬라이즈는 `UILocalizedText` 우선 (Localization) |
+| `DeveloperGui*` | Editor·Development Build IMGUI 창. 계약은 [Architecture_DeveloperGui.md](Architecture_DeveloperGui.md) |
 
 공유 Core 패키지 id( pin은 manifest만 본다): `com.monet5379.addressable-layout`, `com.monet5379.conditional-log`, `com.monet5379.fixed-data`, `com.monet5379.framework-core`, `com.monet5379.save-layout`, `com.monet5379.tmp-font-pipeline`.
 
@@ -129,6 +131,7 @@ Play seam과 Splash→Title→Main, 부트 프리로드·실패 대기는 [Archi
 - **TMP extension:** 범용 TMP helper는 Framework `Utility/Extension/UITextEx.cs` (`SetText`, `FadeOut` 등). 나머지 Utility는 패키지 소비. 프리팹·로컬라이즈는 `UILocalizedText`를 우선한다 (Localization).
 - **Utility vs Data 경로:** `Scripts/Data/`는 Scriptable·사운드 SO·`ScriptableDataManager`와 **`Data/Json/`**(FixedData 연동, 계약은 Localization) 도메인이다. enum·문자열·비트 변환은 패키지 **`Utility/Convert/`**(`DataConverter`, `BitConvert`)에 둔다. **`Utility/Data/`는 쓰지 않는다** (과거 `DataValidator` 등 JSON 행 검증은 베이스에서 제거·`CollectionEx`로 대체). `SoundAsset.IsValid`는 **`Data/Sound/SoundAssetEx.cs`**.
 - **Utility 범위:** 장르 중립 extension·컬렉션·패턴은 **패키지** `Monet5379.Core.Utility`. 베이스 `Utility/`에는 DOTween·TMP 결합(`UITextEx`)만 남긴다. 타이틀 전용 규칙(`StatEx`, `Gacha`, 도메인 `*Ex` 등)은 fork repo에 둔다. 패키지 Utility 규칙 정본: [unity-framework-core Architecture_Utility](https://github.com/monet5379/unity-framework-core/blob/main/docs/architecture/Architecture_Utility.md).
+- **Developer GUI:** 생성 조건·등록 시점·패널 경계는 [Architecture_DeveloperGui.md](Architecture_DeveloperGui.md). 릴리스 플레이어에서는 Host를 만들지 않는다.
 - **기기 로컬 설정:** 베이스 `GamePrefTypes`는 **언어·오디오·비디오**만 다룬다. 플레이 옵션·치트·동적 `string` 키는 타이틀 fork에서 enum 확장 또는 fork 전용 `GamePrefs`로 추가한다. 베이스 `GamePrefs`는 **`GamePrefTypes`만** 노출한다. 읽기/쓰기는 `GameSetting` 모델과 `GamePrefs`만 쓰고, `com.monet5379.save-layout`에 설정 슬롯을 두지 않는다. PlayerPrefs 키 = `GameDefine.IS_EDITOR_OR_DEVELOPMENT_BUILD`이면 `DEV_MONET5379_`, 아니면 `MONET5379_`, 뒤에 enum 멤버 이름(`ToString()`). 값은 Set 직후 메모리에 있고, `Flush`가 디스크에 쓴다. 모바일·콘솔 일시정지와 PC 포커스 상실·종료가 그 기록 시점이다.
 
 ## 변경 가이드 (Change Guidelines)
@@ -140,6 +143,7 @@ Play seam과 Splash→Title→Main, 부트 프리로드·실패 대기는 [Archi
 | Game asmdef 이름·references | `Assets/Project/Scripts/Monet5379.Framework.asmdef` · `AGENTS.md` override 표 · 패키지 README asmdef 표 |
 | framework-core 버전·API | `Packages/manifest.json` · [unity-framework-core CHANGELOG](https://github.com/monet5379/unity-framework-core/blob/main/Packages/com.monet5379.framework-core/CHANGELOG.md) |
 | ConditionalLog 태그 추가 | `Develop/GameLogTags.cs` · 패키지 카탈로그 규약 |
+| Dev GUI 패널 추가 | [Architecture_DeveloperGui.md](Architecture_DeveloperGui.md) |
 | Core 버전 올리기 | `Packages/manifest.json`만 · breaking은 패키지 repo 릴리스 노트 |
 | 공통 씬·부트 흐름 | [Architecture_GameApp.md](Architecture_GameApp.md) |
 | 기기 로컬 설정 키 | `Prefs/GamePrefTypes.cs`(언어·오디오·비디오만) · 읽기/쓰기는 `Setting/` · 디스크는 `GamePrefs.Flush` |
@@ -155,6 +159,7 @@ Play seam과 Splash→Title→Main, 부트 프리로드·실패 대기는 [Archi
 - [Architecture_GameApp.md](Architecture_GameApp.md) — 부트·씬 전환·로딩 프리로드
 - [Architecture_Localization.md](Architecture_Localization.md) — 문자열 시트·폰트·로컬 TMP
 - [Architecture_Inspector.md](Architecture_Inspector.md) — 베이스 잔여 Inspector · 패키지 정본 링크
+- [Architecture_DeveloperGui.md](Architecture_DeveloperGui.md) — 디버그 IMGUI 창 · 패널 등록
 - [unity-framework-core Architecture](https://github.com/monet5379/unity-framework-core/tree/main/docs/architecture) — Inspector · Utility · Event · Localization UPM 정본
 - [`docs/studio/architecture/README.md`](README.md) — 목차
 - [`docs/studio/README.md`](../README.md) — 에디터 체크리스트
