@@ -11,7 +11,8 @@
         "ConditionalLog.Runtime",
         "Unity.TextMeshPro",
         "TmpFontPipeline.Runtime",
-        "LeanPool"
+        "LeanPool",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
