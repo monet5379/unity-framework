@@ -21,7 +21,7 @@
 - `GUIData` · `GUIEx` 구현 → framework-core [Architecture_Utility](https://github.com/monet5379/unity-framework-core/blob/main/docs/architecture/Architecture_Utility.md)
 - 언어·오디오·비디오 값의 저장 → [Architecture_FrameworkBase.md](Architecture_FrameworkBase.md) (`GameSetting` · `GamePrefs`)
 - 씬 전환·부트 플래그 → [Architecture_GameApp.md](Architecture_GameApp.md)
-- 문자열 시트·폰트. 라벨은 영어 리터럴
+- 문자열 시트·폰트. 베이스 라벨은 `DeveloperGuiLabels` 한글 리터럴(언어 선택 버튼만 자국어 표기)
 - 릴리스 플레이어용 UI, 씬·프리팹 배치
 
 ## 주요 타입과 관계 (Key Types & Relationships)
@@ -78,7 +78,7 @@ GUIData  ← Monet5379.Core.Utility (패키지)
 - **정렬:** `Order`가 작은 패널이 왼쪽 탭이다. 같으면 먼저 등록한 쪽이 앞이다.
 - **도메인 리로드:** Catalog는 `SubsystemRegistration`에서 비워진다. Host는 다음 `AfterSceneLoad`에서 다시 만들고 `Awake`에서 베이스 패널을 다시 넣는다.
 - **입력:** F1은 Input System `Keyboard.current`만 본다. 키보드가 없으면 토글되지 않는다. `Update` · `OnGUI`는 `UNITY_EDITOR || DEVELOPMENT_BUILD` 안에서만 컴파일된다.
-- **문자열:** 탭 제목·버튼은 영어 리터럴이다. `UILocalizedText`나 JSON 시트를 쓰지 않는다.
+- **문자열:** 탭 제목·버튼은 `DeveloperGuiLabels`의 한글 리터럴이다. 언어 패널의 언어 버튼만 `LanguageNativeName`으로 자국어 표기한다. `UILocalizedText`나 JSON 시트를 쓰지 않는다.
 - **참조 방향:** 패널이 `GameApp` · `GameSetting` · `GamePrefs`를 호출한다. 그 타입들이 DeveloperGui를 참조하지 않는다.
 
 ## 변경 가이드 (Change Guidelines)

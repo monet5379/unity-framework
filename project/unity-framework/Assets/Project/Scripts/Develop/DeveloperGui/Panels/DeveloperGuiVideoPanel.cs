@@ -5,7 +5,7 @@ namespace Monet5379
 {
     public sealed class DeveloperGuiVideoPanel : IDeveloperGuiPanel
     {
-        public string Title => "Video";
+        public string Title => DeveloperGuiLabels.TabVideo;
 
         public int Order => 2;
 
@@ -14,11 +14,11 @@ namespace Monet5379
             GameVideo video = GameSetting.Instance.Video;
 
 #if UNITY_STANDALONE || (UNITY_EDITOR && !UNITY_ANDROID && !UNITY_IOS)
-            data.ContentLabel("Resolution: " + video.ResolutionX + "x" + video.ResolutionY);
-            data.ContentLabel("ScreenMode: " + video.ScreenMode);
+            data.ContentLabel(DeveloperGuiLabels.VideoResolution(video.ResolutionX, video.ResolutionY));
+            data.ContentLabel(DeveloperGuiLabels.VideoScreenMode(video.ScreenMode));
 
-            data.Button("Toggle FullScreen", video.SwitchFullScreen);
-            data.Button("Toggle Borderless", video.SwitchBorderless);
+            data.Button(DeveloperGuiLabels.VideoToggleFullScreen, video.SwitchFullScreen);
+            data.Button(DeveloperGuiLabels.VideoToggleBorderless, video.SwitchBorderless);
 
             List<Vector2Int> resolutions = video.Resolutions;
             for (int i = 0; i < resolutions.Count; i++)
@@ -36,17 +36,17 @@ namespace Monet5379
 #endif
 
 #if !(UNITY_ANDROID || UNITY_IOS)
-            data.Button("Toggle VSync", video.SwitchVSync);
+            data.Button(DeveloperGuiLabels.VideoToggleVSync, video.SwitchVSync);
 #endif
 
 #if UNITY_ANDROID || UNITY_IOS
-            data.ContentLabel("TargetFrameRate: " + video.TargetFrameRate);
+            data.ContentLabel(DeveloperGuiLabels.VideoTargetFrameRate(video.TargetFrameRate));
 
             List<int> frameRateOptions = video.FrameRateOptions;
             for (int i = 0; i < frameRateOptions.Count; i++)
             {
                 int frameRate = frameRateOptions[i];
-                string label = frameRate + " FPS";
+                string label = DeveloperGuiLabels.VideoFrameRateOption(frameRate);
                 if (frameRate == video.TargetFrameRate)
                 {
                     label += " *";

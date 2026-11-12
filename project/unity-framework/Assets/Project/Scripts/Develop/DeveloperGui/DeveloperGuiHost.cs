@@ -85,7 +85,7 @@ namespace Monet5379
                 return;
             }
 
-            _windowRect = GUILayout.Window(WindowId, _windowRect, DrawWindow, "Developer GUI");
+            _windowRect = GUILayout.Window(WindowId, _windowRect, DrawWindow, DeveloperGuiLabels.WindowTitle);
         }
 #endif
 
@@ -111,7 +111,7 @@ namespace Monet5379
 
             if (panels.Count == 0)
             {
-                _data.ContentLabel("No panels registered.");
+                _data.ContentLabel(DeveloperGuiLabels.NoPanelsRegistered);
                 GUI.DragWindow();
                 return;
             }
