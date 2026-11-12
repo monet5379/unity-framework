@@ -54,7 +54,7 @@ GUIData  ← Monet5379.Core.Utility (패키지)
 | `IDeveloperGuiPanel` | `Title` · `Order` · `Draw(GUIData)` |
 | `GUIData` | 스타일·버튼·라벨·스크롤. Host가 `RefreshStyle` · `RefreshSize` |
 
-베이스 패널은 값을 새로 저장하지 않는다. 언어는 `GameLanguage.SetLanguage` · `SwitchLanguage`, 오디오·비디오는 `GameSetting` 모델 setter와 토글, 씬은 `GameApp.GoTo`(`Title` · `Main`), 부트는 `GameApp` 플래그 표시와 `GamePrefs.Flush`만 한다.
+베이스 패널은 값을 새로 저장하지 않는다. 언어는 `GameLanguage.SetLanguage` · `SwitchLanguage`, 오디오·비디오는 `GameSetting` 모델 setter와 토글, 씬은 `GameApp.GoTo`(`Title` · `Main`), 부트는 `GameApp` 플래그 표시와 `GamePrefs.Flush`만 한다. **Video 패널:** 데스크톱(`UNITY_STANDALONE || (UNITY_EDITOR && !UNITY_ANDROID && !UNITY_IOS)`)은 해상도·FullScreen·Borderless·해상도 목록 버튼과 VSync 토글. 모바일(`UNITY_ANDROID || UNITY_IOS`)은 `TargetFrameRate` 라벨과 `FrameRateOptions` FPS 버튼(현재 값에 ` *`). VSync 토글은 모바일이 아닐 때만 (`GameVideo` partial 조건과 동일).
 
 ## 흐름 (Flow)
 

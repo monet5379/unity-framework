@@ -16,5 +16,6 @@ namespace Monet5379
         OPTION_USE_VSYNC,
         OPTION_RESOLUTION_X,
         OPTION_RESOLUTION_Y,
+        OPTION_TARGET_FRAME_RATE,
     }
 }

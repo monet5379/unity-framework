@@ -60,7 +60,7 @@ Monet5379.Framework (asmdef)    ← rootNamespace: Monet5379
         │       Sound/              SoundAsset · SoundNames · SoundAssetEx (IsValid)
         ├── Setting/
         │       GameSetting · GameDefine
-        │       Model/              GameAudio · GameLanguage · GameVideo · GameLocalizationSource
+        │       Model/              GameAudio · GameLanguage · GameVideo (+ Desktop · Mobile partial) · GameLocalizationSource
         ├── Prefs/
         │       GamePrefs · GamePrefTypes
         ├── Global/
@@ -89,8 +89,8 @@ Assets/Addressables/
 |--------|------|
 | `Monet5379.Framework` | Game(Runtime) 층 asmdef. Kit game 프로필의 Game 역할을 이 repo 이름으로 둔다 |
 | `GameLogTags` | `com.monet5379.conditional-log`용 태그 카탈로그. 대표 태그: Addressables·Resource·Font(Assets), Json·Scriptable(Data), Scene(Flow) |
-| `GamePrefs` | 언어·오디오·비디오(해상도·전체화면 등) 기기 로컬 설정. **`GamePrefTypes` enum만** Set/Get·Delete. PlayerPrefs 키 = 접두어 + `type.ToString()`. 디스크 기록은 `Flush` → `PlayerPrefs.Save`. 포커스 상실·`GameApp` 일시정지·종료에 호출. 세이브 레이아웃과 분리 |
-| `GameSetting` | `GameApp.Awake`에서 `Initialize()` 한 번. `GameAudio` · `GameLanguage` · `GameVideo`만 `Load()`. **`LanguageNames`** enum은 패키지 `Monet5379.Core.Localization`. 부트·JSON과 무관. 타이틀 플레이 옵션·치트 키는 베이스에 없음 |
+| `GamePrefs` | 언어·오디오·비디오 기기 로컬 설정. 비디오 Prefs: **데스크톱**(STANDALONE 또는 Editor에서 Android·iOS 빌드 타깃이 아닐 때)은 해상도·전체화면·보더리스·VSync, **모바일**(Android·iOS)은 목표 FPS(`OPTION_TARGET_FRAME_RATE`)만. **그 외**(WebGL 등)는 VSync만. **`GamePrefTypes` enum만** Set/Get·Delete. PlayerPrefs 키 = 접두어 + `type.ToString()`. 디스크 기록은 `Flush` → `PlayerPrefs.Save`. 포커스 상실·`GameApp` 일시정지·종료에 호출. 세이브 레이아웃과 분리 |
+| `GameSetting` | `GameApp.Awake`에서 `Initialize()` 한 번. `GameAudio` · `GameLanguage` · `GameVideo`만 `Load()`. `GameVideo`는 공통 VSync·`ApplyFrameRate` 후 partial로 분기: 데스크톱은 창·해상도·디스플레이, 모바일은 목표 FPS(`Application.targetFrameRate`, VSync 무시), 그 외는 공통 프레임레이트만. **`LanguageNames`** enum은 패키지 `Monet5379.Core.Localization`. 부트·JSON과 무관. 타이틀 플레이 옵션·치트 키는 베이스에 없음 |
 | `GameLocalizationSource` | `ILocalizationSource` 구현. `[BeforeSceneLoad]` `LocalizationContext.Register`. `GameJsonData` · `ScriptableDataManager` · `FontLanguageLabelLoader` 위임 |
 | `ScriptableDataManager` | 런타임 `SoundAsset` 등록·조회(`SoundNames`). `FontRoleCatalog` · `LocalizedTextStyleTable` 등록은 Localization |
 | `AudioManager` | BGM·앰비언스·SFX 재생. `ScriptableDataManager`·`GameSetting.Audio`와 연동 |

@@ -22,6 +22,7 @@ namespace Monet5379
         public const bool DEFAULT_GAME_OPTION_VIDEO_FULL_SCREEN = true;
         public const bool DEFAULT_GAME_OPTION_VIDEO_BORDERLESS = false;
         public const bool DEFAULT_GAME_OPTION_VIDEO_V_SYNC = true;
+        public const int DEFAULT_GAME_OPTION_VIDEO_TARGET_FRAME_RATE = 60;
 
         public const float DEFAULT_FADE_IN_UI = 0.3f;
         public const float DEFAULT_FADE_IN_START_DELAY = 0.1f;
