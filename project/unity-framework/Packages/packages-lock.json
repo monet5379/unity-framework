@@ -26,13 +26,13 @@
       "hash": "0414e5fef14765e42d1a21a84591947304efba7e"
     },
     "com.monet5379.framework-core": {
-      "version": "https://github.com/monet5379/unity-framework-core.git?path=/Packages/com.monet5379.framework-core#v0.3.4",
+      "version": "https://github.com/monet5379/unity-framework-core.git?path=/Packages/com.monet5379.framework-core#v0.4.0",
       "depth": 0,
       "source": "git",
       "dependencies": {
         "com.unity.ugui": "2.0.0"
       },
-      "hash": "2ffebbd7c79e2fdea90e997c3a5b53b54c207799"
+      "hash": "f6cdb661d42844c8b30f051994671237ec2ac8b8"
     },
     "com.monet5379.save-layout": {
       "version": "https://github.com/monet5379/unity-save-layout.git?path=/Packages/com.monet5379.save-layout#v0.1.0",
@@ -44,14 +44,14 @@
       "hash": "20b36d804d1c251069a9be84f5fbce496487a7ce"
     },
     "com.monet5379.tmp-font-pipeline": {
-      "version": "https://github.com/monet5379/unity-tmp-font.git?path=/Packages/com.monet5379.tmp-font-pipeline#v0.2.1",
+      "version": "https://github.com/monet5379/unity-tmp-font.git?path=/Packages/com.monet5379.tmp-font-pipeline#v0.4.0",
       "depth": 0,
       "source": "git",
       "dependencies": {
         "com.unity.ugui": "2.0.0",
         "com.unity.nuget.newtonsoft-json": "3.2.2"
       },
-      "hash": "28889ca72b276326f74731f6d08e0f438abcd47b"
+      "hash": "f70d84c9af53830c83ed07427b5ad8b0201067ff"
     },
     "com.unity.2d.animation": {
       "version": "16.0.1",
